@@ -1,0 +1,17 @@
+{
+  "name": "APOGEE — Creative Collective",
+  "short_name": "APOGEE",
+  "description": "A collective of designers, directors and technologists building brand systems that move.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0E0E10",
+  "theme_color": "#0E0E10",
+  "lang": "en-GB",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/assets/brand/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/assets/brand/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/assets/brand/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

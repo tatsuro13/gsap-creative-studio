@@ -1,0 +1,1061 @@
+/* ══════════════════════════════════════════════════════════
+   APOGEE — motion system
+   Every animation on this site is authored with GSAP.
+   ══════════════════════════════════════════════════════════ */
+
+gsap.registerPlugin(
+  ScrollTrigger, ScrollSmoother, ScrollToPlugin, SplitText,
+  DrawSVGPlugin, MorphSVGPlugin, MotionPathPlugin, ScrambleTextPlugin,
+  Flip, Observer, Draggable, InertiaPlugin, CustomEase
+);
+
+/* ─────────────────────────────────────────────
+   00 — SIGNATURE EASES
+   The brand's motion voice, written down once.
+   ───────────────────────────────────────────── */
+CustomEase.create('apogee',   'M0,0 C0.14,0 0.06,1 1,1');            // long, confident settle
+CustomEase.create('curtain',  'M0,0 C0.62,0.02 0.2,1 1,1');           // heavy wipe
+CustomEase.create('snapBack', 'M0,0 C0.3,1.4 0.5,1 1,1');             // slight overshoot
+
+gsap.defaults({ ease: 'apogee', duration: 1 });
+
+/* Reusable effect so every "rise into place" reveal is identical. */
+gsap.registerEffect({
+  name: 'riseIn',
+  extendTimeline: true,
+  defaults: { duration: 1.15, y: 46, stagger: 0.09 },
+  effect: (targets, cfg) => gsap.from(targets, {
+    y: cfg.y, opacity: 0, duration: cfg.duration,
+    stagger: cfg.stagger, ease: 'apogee'
+  })
+});
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const q = (s, ctx = document) => ctx.querySelector(s);
+const qa = (s, ctx = document) => gsap.utils.toArray(s, ctx);
+
+/* ─────────────────────────────────────────────
+   01 — SMOOTH SCROLL
+   ───────────────────────────────────────────── */
+let smoother;
+if (!reduced) {
+  smoother = ScrollSmoother.create({
+    wrapper: '#smooth-wrapper',
+    content: '#smooth-content',
+    smooth: 1.15,
+    effects: true,
+    smoothTouch: 0,
+    normalizeScroll: false
+  });
+}
+
+/* ─────────────────────────────────────────────
+   02 — SPLIT TEXT
+   autoSplit re-splits on resize / font swap and
+   rebuilds the animation via onSplit.
+   ───────────────────────────────────────────── */
+const heroSplits = [];                             // paused: played by the intro timeline
+
+function buildSplits() {
+  qa('[data-split]').forEach(el => {
+    const mode = el.dataset.split;                 // lines | words | chars
+    const inHero = !!el.closest('.hero');
+
+    SplitText.create(el, {
+      type: mode === 'chars' ? 'chars,words,lines' : mode,
+      mask: mode === 'words' ? 'lines' : mode,
+      autoSplit: true,
+      linesClass: 'split-line',
+      onSplit(self) {
+        /* reduced motion: split for nothing — leave the text exactly where it is,
+           otherwise a paused from() would render its hidden start state and stay there */
+        if (reduced) return;
+        const targets = self[mode] || self.lines;
+        const anim = gsap.from(targets, {
+          yPercent: 118,
+          opacity: mode === 'words' ? 0.2 : 1,
+          duration: mode === 'chars' ? 0.9 : 1.25,
+          stagger: mode === 'chars' ? 0.022 : mode === 'words' ? 0.014 : 0.1,
+          ease: 'apogee',
+          paused: inHero,
+          scrollTrigger: inHero ? undefined : { trigger: el, start: 'top 88%', once: true }
+        });
+        if (inHero) heroSplits.push(anim);
+        return anim;
+      }
+    });
+  });
+}
+
+/* ─────────────────────────────────────────────
+   03 — PRELOADER → HERO INTRO
+   ───────────────────────────────────────────── */
+function intro() {
+  const loader = q('.loader');
+  const counter = { v: 0 };
+
+  const tl = gsap.timeline({
+    onStart: () => { if (smoother) smoother.paused(true); },
+    onComplete: () => {
+      loader.remove();
+      if (smoother) smoother.paused(false);
+      ScrollTrigger.refresh();
+    }
+  });
+
+  /* word cycle — STRATEGY / IDENTITY / MOTION / APOGEE */
+  qa('.loader__word span').forEach((word, i) => {
+    tl.to(word, { yPercent: 0, duration: 0.7, ease: 'apogee' }, i * 0.34)
+      .to(word, { yPercent: -110, duration: 0.6, ease: 'apogee' },
+          i * 0.34 + (i === 3 ? 1.15 : 0.62));
+  });
+
+  /* counter 000 → 100, snapped, with the bar tracking it */
+  tl.to(counter, {
+    v: 100, duration: 2.1, ease: 'power1.inOut', snap: { v: 1 },
+    onUpdate: () => q('.loader__num').textContent = String(Math.round(counter.v)).padStart(3, '0')
+  }, 0)
+    .to('.loader__bar i', { scaleX: 1, duration: 2.1, ease: 'power1.inOut' }, 0)
+    .to('.loader__meta, .loader__bottom', { opacity: 0, duration: 0.4 }, 2.0)
+
+    /* vermillion curtain wipes the loader away */
+    .to('.loader__curtain', { yPercent: -100, duration: 1.1, ease: 'curtain' }, 2.15)
+    .to('.loader', { yPercent: -100, duration: 1.1, ease: 'curtain' }, 2.55)
+
+    /* ── hero ── */
+    .from('[data-hero-char]', {
+      yPercent: 115, duration: 1.5, stagger: 0.055, ease: 'apogee'
+    }, 2.75)
+    .from('.hero__rules i', { scaleY: 0, transformOrigin: '50% 0%', duration: 1.4, stagger: 0.06 }, 2.8)
+    .from('.hero__orbit', { scale: 1.35, opacity: 0, duration: 2.2, ease: 'apogee' }, 2.7)
+    .fromTo('.orbit-ring, .orbit-ellipse',
+      { drawSVG: '50% 50%' }, { drawSVG: '0% 100%', duration: 2.4, stagger: 0.14, ease: 'apogee' }, 2.8)
+    .add(() => heroSplits.forEach((a, i) => a.delay(i * 0.12).restart(true)), 3.05)
+    .from('.hero__meta-row', { opacity: 0, x: -14, duration: 0.9, stagger: 0.1 }, 3.3)
+    .from('.hero__scroll', { opacity: 0, y: -16, duration: 0.9 }, 3.5)
+    .from('.nav__mark, .nav__links a, .nav__right > *, .nav__burger', {
+      opacity: 0, y: -14, duration: 0.8, stagger: 0.06
+    }, 3.15)
+    .fromTo('.nav__progress', { scaleX: 0 }, { scaleX: 1, duration: 1, transformOrigin: '0 50%' }, 3.15);
+
+  return tl;
+}
+
+/* ─────────────────────────────────────────────
+   04 — HERO: perpetual orbit + pointer parallax
+   ───────────────────────────────────────────── */
+function hero() {
+  if (reduced) return;                             // no perpetual motion, no scrub
+
+  /* satellite riding the dashed orbit path */
+  gsap.to('.orbit-sat', {
+    motionPath: { path: '#orbitPath', align: '#orbitPath', alignOrigin: [0.5, 0.5], start: 0, end: 1 },
+    duration: 26, repeat: -1, ease: 'none'
+  });
+  gsap.to('.orbit-sat-2', {
+    motionPath: { path: '#orbitPath', align: '#orbitPath', alignOrigin: [0.5, 0.5], start: 0.5, end: -0.5 },
+    duration: 44, repeat: -1, ease: 'none'
+  });
+  gsap.to('.nav__glyph-sat', {
+    rotation: 360, transformOrigin: '20px 20px', duration: 9, repeat: -1, ease: 'none'
+  });
+  gsap.to('.hero__orbit', { rotation: 360, duration: 220, repeat: -1, ease: 'none' });
+
+  /* scroll cue line drawing on a loop */
+  gsap.fromTo('.scroll-line', { drawSVG: '0% 0%' },
+    { drawSVG: '0% 100%', duration: 1.4, repeat: -1, repeatDelay: 0.5, ease: 'power2.inOut' });
+
+  /* hero exit — type sinks, orbit drifts */
+  gsap.timeline({
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 }
+  })
+    .to('.hero__title', { yPercent: -26, opacity: 0.12, ease: 'none' }, 0)
+    .to('.hero__top, .hero__bottom', { opacity: 0, ease: 'none' }, 0)
+    .to('.hero__orbit', { scale: 1.3, yPercent: 12, ease: 'none' }, 0);
+
+  /* Observer normalises mouse + touch into one pointer parallax */
+  if (!reduced && window.matchMedia('(pointer:fine)').matches) {
+    /* x/y on .hero__title-line belongs to Draggable now — the parallax
+       only touches the orbit so the two never fight over a transform */
+    const orbitX = gsap.quickTo('.hero__orbit', 'xPercent', { duration: 1.4, ease: 'power3' });
+    const orbitY = gsap.quickTo('.hero__orbit', 'yPercent', { duration: 1.4, ease: 'power3' });
+
+    Observer.create({
+      target: '.hero',
+      type: 'pointer',
+      onMove: self => {
+        const nx = gsap.utils.mapRange(0, window.innerWidth, -1, 1, self.x);
+        const ny = gsap.utils.mapRange(0, window.innerHeight, -1, 1, self.y);
+        orbitX(nx * 3.2); orbitY(ny * 3.2);
+      }
+    });
+  }
+}
+
+/* ─────────────────────────────────────────────
+   05 — CUSTOM CURSOR
+   ───────────────────────────────────────────── */
+function cursor() {
+  if (reduced || !window.matchMedia('(pointer:fine)').matches) return;
+  const el = q('.cursor');
+  const ring = q('.cursor__ring');
+  const label = q('.cursor__label span');
+  document.body.classList.add('has-cursor');
+
+  const xTo = gsap.quickTo(el, 'x', { duration: 0.36, ease: 'power3' });
+  const yTo = gsap.quickTo(el, 'y', { duration: 0.36, ease: 'power3' });
+
+  /* quickTo can only reset individual properties, never the `scale` shorthand */
+  const sxTo = gsap.quickTo(ring, 'scaleX', { duration: 0.5, ease: 'apogee' });
+  const syTo = gsap.quickTo(ring, 'scaleY', { duration: 0.5, ease: 'apogee' });
+  const rs = v => { sxTo(v); syTo(v); };
+
+  const dot = q('.cursor__dot');
+  let hovered = null;
+
+  /* The hover state is derived from whatever is under the pointer rather than
+     from per-element enter/leave pairs. Self-correcting: when a hovered
+     element is hidden or removed mid-interaction (closing the case overlay
+     from its own CTA, for instance) no `mouseleave` ever fires and the
+     pointer would stay stuck in its hover form. */
+  const setHover = target => {
+    if (target === hovered) return;
+    hovered = target;
+
+    if (target) {
+      rs(1.75);
+      el.classList.add('is-hover');
+      /* grow the dot rather than hiding it — a 1.5px ring on its own is too
+         easy to lose, which reads as the pointer having disappeared */
+      gsap.to(dot, { scaleX: 1.6, scaleY: 1.6, duration: 0.4, ease: 'apogee', overwrite: true });
+      label.textContent = target.dataset.cursor;
+      gsap.fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: 'apogee' });
+    } else {
+      rs(1);
+      el.classList.remove('is-hover');
+      gsap.to(dot, { scaleX: 1, scaleY: 1, duration: 0.4, ease: 'apogee', overwrite: true });
+      gsap.to(label, { yPercent: -110, duration: 0.35, ease: 'apogee' });
+    }
+  };
+
+  gsap.set(el, { xPercent: 0, yPercent: 0 });
+  window.addEventListener('mousemove', e => {
+    xTo(e.clientX); yTo(e.clientY);
+    gsap.to(el, { opacity: 1, duration: 0.3, overwrite: 'auto' });
+    setHover(e.target?.closest?.('[data-cursor]') || null);
+  }, { passive: true });
+
+  window.addEventListener('mouseleave', () => gsap.to(el, { opacity: 0, duration: 0.3 }));
+  window.addEventListener('mouseenter', () => gsap.to(el, { opacity: 1, duration: 0.3 }));
+}
+
+/* ─────────────────────────────────────────────
+   06 — NAV: clock, theme inversion, progress,
+        scramble hovers, magnetic buttons, menu
+   ───────────────────────────────────────────── */
+function navigation() {
+  const nav = q('[data-nav]');
+
+  /* live Berlin clock — real local time at the studio, a small technical honesty */
+  const clock = q('[data-clock]');
+  const tick = () => {
+    const t = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Berlin', hour12: false });
+    clock.textContent = `${t} BERLIN`;
+  };
+  tick();
+  gsap.ticker.add(() => { if (gsap.ticker.frame % 30 === 0) tick(); });
+
+  /* Read progress + nav colour inversion.
+     The theme is read from whichever section is actually under the nav,
+     so pinned sections and pin-spacers can't desync it. */
+  const bar = q('[data-progress]');
+  const themed = qa('[data-theme]');
+  const LINE = 48;
+
+  ScrollTrigger.create({
+    start: 0, end: 'max',
+    onUpdate: self => {
+      gsap.set(bar, { scaleX: self.progress });
+      for (let i = 0; i < themed.length; i++) {
+        const r = themed[i].getBoundingClientRect();
+        if (r.top <= LINE && r.bottom > LINE) {
+          nav.classList.toggle('is-paper', themed[i].dataset.theme === 'paper');
+          break;
+        }
+      }
+    }
+  });
+
+  /* ScrambleText on link hover */
+  qa('[data-scramble]').forEach(link => {
+    const original = link.textContent;
+    link.addEventListener('mouseenter', () => gsap.to(link, {
+      duration: 0.55, ease: 'none',
+      scrambleText: { text: original, chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', speed: 0.7, revealDelay: 0.1 }
+    }));
+  });
+
+  /* magnetic buttons */
+  qa('[data-magnetic]').forEach(btn => {
+    const mx = gsap.quickTo(btn, 'x', { duration: 0.5, ease: 'power3' });
+    const my = gsap.quickTo(btn, 'y', { duration: 0.5, ease: 'power3' });
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect();
+      mx((e.clientX - (r.left + r.width / 2)) * 0.3);
+      my((e.clientY - (r.top + r.height / 2)) * 0.45);
+    });
+    btn.addEventListener('mouseleave', () => { mx(0); my(0); });
+  });
+
+  /* anchor links routed through ScrollSmoother (the case CTA handles itself) */
+  qa('a[href^="#"]:not([data-case-cta])').forEach(a => a.addEventListener('click', e => {
+    const id = a.getAttribute('href');
+    if (id.length < 2) return;
+    const target = q(id);
+    if (!target) return;
+    e.preventDefault();
+    closeMenu();
+    if (smoother) smoother.scrollTo(target, true, 'top 0px');
+    else gsap.to(window, { scrollTo: { y: target, autoKill: false }, duration: 1.2 });
+  }));
+
+  /* mobile menu */
+  const menu = q('[data-menu]');
+  const burger = q('[data-burger]');
+  const items = qa('.menu__list a');
+  let open = false;
+
+  const menuTl = gsap.timeline({ paused: true })
+    .set(menu, { clipPath: 'inset(0 0 100% 0)' })
+    .to(menu, { clipPath: 'inset(0 0 0% 0)', duration: 0.8, ease: 'curtain' })
+    .from(items, { yPercent: 110, opacity: 0, duration: 0.7, stagger: 0.06, ease: 'apogee' }, 0.15)
+    .from('.menu__foot', { opacity: 0, duration: 0.5 }, 0.5)
+    .to(burger.children[0], { rotate: 45, y: 3.5, duration: 0.4 }, 0)
+    .to(burger.children[1], { rotate: -45, y: -3.5, duration: 0.4 }, 0);
+
+  function closeMenu() {
+    if (!open) return;
+    open = false;
+    menu.classList.remove('is-open');
+    menuTl.reverse();
+    if (smoother) smoother.paused(false);
+  }
+  burger.addEventListener('click', () => {
+    open = !open;
+    menu.classList.toggle('is-open', open);
+    open ? menuTl.play() : menuTl.reverse();
+    if (smoother) smoother.paused(open);
+  });
+}
+
+/* ─────────────────────────────────────────────
+   07 — TICKER: infinite loop + scroll-velocity
+        timeScale and skew
+   ───────────────────────────────────────────── */
+function ticker() {
+  const track = q('[data-marquee]');
+  const loop = gsap.to(track, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
+
+  const skewTo = gsap.quickTo('.ticker__set span', 'skewX', { duration: 0.7, ease: 'power3' });
+  const scaleTo = gsap.quickTo('.ticker__set span', 'scaleY', { duration: 0.7, ease: 'power3' });
+
+  ScrollTrigger.create({
+    onUpdate: self => {
+      const v = self.getVelocity();
+      loop.timeScale(gsap.utils.clamp(0.4, 5, 1 + Math.abs(v) / 900));
+      skewTo(gsap.utils.clamp(-9, 9, v / -190));
+      scaleTo(gsap.utils.clamp(1, 1.14, 1 + Math.abs(v) / 12000));
+    }
+  });
+  /* settle back when scrolling stops */
+  ScrollTrigger.addEventListener('scrollEnd', () => {
+    gsap.to(loop, { timeScale: 1, duration: 1.2 });
+    skewTo(0); scaleTo(1);
+  });
+}
+
+/* ─────────────────────────────────────────────
+   08 — MANIFESTO
+   ───────────────────────────────────────────── */
+function manifesto() {
+  /* the word "orbit" never settles */
+  const orbit = q('[data-scramble-loop]');
+  gsap.to(orbit, {
+    duration: 1.3, ease: 'none', repeat: -1, repeatDelay: 3.4,
+    scrambleText: { text: 'orbit', chars: 'oöbrit0123', speed: 0.45, revealDelay: 0.5 },
+    scrollTrigger: { trigger: orbit, start: 'top 90%', end: 'bottom top', toggleActions: 'play pause resume pause' }
+  });
+
+  /* the three tenets rise one column at a time */
+  qa('[data-tenet]').forEach(t => {
+    gsap.timeline({ scrollTrigger: { trigger: t, start: 'top 88%', once: true } })
+      .riseIn(t.children, { y: 34, stagger: 0.08 });
+  });
+}
+
+/* ─────────────────────────────────────────────
+   09 — WORK: pinned horizontal gallery with
+        containerAnimation-driven child reveals
+   ───────────────────────────────────────────── */
+function work() {
+  const section = q('.work');
+  const track = q('[data-work-track]');
+  const distance = () => track.scrollWidth - window.innerWidth;
+
+  const scrollTween = gsap.to(track, {
+    x: () => -distance(),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: section,
+      start: 'top top',
+      end: () => '+=' + distance(),
+      pin: true,
+      scrub: 0.6,
+      anticipatePin: 1,
+      invalidateOnRefresh: true
+    }
+  });
+
+  qa('.proj', track).forEach(proj => {
+    const art = q('.proj__art', proj);
+    const info = q('.proj__info', proj);
+    const common = { trigger: proj, containerAnimation: scrollTween };
+
+    /* inner parallax inside each frame — scale gives the shift its margin */
+    gsap.set(art, { scale: 1.1 });
+    gsap.fromTo(art, { xPercent: -4 }, {
+      xPercent: 4, ease: 'none',
+      scrollTrigger: { ...common, start: 'left right', end: 'right left', scrub: true }
+    });
+
+    /* frame reveal */
+    gsap.from(q('.proj__visual', proj), {
+      clipPath: 'inset(0% 0% 100% 0%)', duration: 1.3, ease: 'apogee',
+      scrollTrigger: { ...common, start: 'left 92%', once: true }
+    });
+    gsap.from(info.children, {
+      yPercent: 60, opacity: 0, duration: 1, stagger: 0.07, ease: 'apogee',
+      scrollTrigger: { ...common, start: 'left 82%', once: true }
+    });
+
+    /* the artwork's own elements stagger in
+       (scaleX/scaleY, not scale — ScrollTrigger can only reset individual props) */
+    gsap.from(qa('.pa', art), {
+      opacity: 0, scaleX: 0.92, scaleY: 0.92, transformOrigin: '50% 50%',
+      duration: 1, stagger: 0.06,
+      scrollTrigger: { ...common, start: 'left 88%', once: true }
+    });
+
+    /* hover: lift + desaturate neighbours */
+    proj.addEventListener('mouseenter', () => gsap.to(art, { scale: 1.17, duration: 0.9 }));
+    proj.addEventListener('mouseleave', () => gsap.to(art, { scale: 1.1, duration: 0.9 }));
+  });
+
+  gsap.from(qa('.work__end > *'), {
+    yPercent: 80, opacity: 0, duration: 1.1, stagger: 0.1, ease: 'apogee',
+    scrollTrigger: { trigger: '.work__end', containerAnimation: scrollTween, start: 'left 90%', once: true }
+  });
+}
+
+/* ─────────────────────────────────────────────
+   10 — CAPABILITIES: pinned index + MorphSVG
+   ───────────────────────────────────────────── */
+function capabilities() {
+  const SHAPES = {
+    circle:  'M150,20 A130,130 0 1,1 149,20 Z',
+    square:  'M20,20 H280 V280 H20 Z',
+    tri:     'M150,20 L280,265 H20 Z',
+    cross:   'M115,20 H185 V115 H280 V185 H185 V280 H115 V185 H20 V115 H115 Z',
+    diamond: 'M150,10 L290,150 L150,290 L10,150 Z'
+  };
+  const FILLS = {
+    circle:  'M150,60 A90,90 0 1,1 149,60 Z',
+    square:  'M65,65 H235 V235 H65 Z',
+    tri:     'M150,70 L245,235 H55 Z',
+    cross:   'M130,55 H170 V130 H245 V170 H170 V245 H130 V170 H55 V130 H130 Z',
+    diamond: 'M150,55 L245,150 L150,245 L55,150 Z'
+  };
+
+  const outline = q('[data-morph-target]');
+  const fill = q('[data-morph-fill]');
+  const bignum = q('[data-cap-num]');
+  const caps = qa('[data-cap]');
+
+  gsap.to('.caps__shape', { rotation: 360, duration: 90, repeat: -1, ease: 'none', transformOrigin: '50% 50%' });
+
+  caps.forEach((cap, i) => {
+    const shape = cap.dataset.shape;
+
+    /* drive the pinned stage — called by scroll position and by clicks */
+    const activate = () => {
+      if (cap.classList.contains('is-active')) return;
+      caps.forEach(c => c.classList.remove('is-active'));
+      cap.classList.add('is-active');
+
+      gsap.to(outline, { duration: 1, morphSVG: SHAPES[shape], ease: 'apogee' });
+      gsap.to(fill, { duration: 1.1, morphSVG: FILLS[shape], ease: 'apogee' });
+      gsap.fromTo(fill, { rotation: 0 }, { rotation: 90, duration: 1.4, transformOrigin: '50% 50%', ease: 'apogee' });
+      gsap.to(bignum, {
+        duration: 0.55, ease: 'none',
+        scrambleText: { text: String(i + 1).padStart(2, '0'), chars: '0123456789', speed: 0.9 }
+      });
+    };
+
+    ScrollTrigger.create({
+      trigger: cap,
+      start: 'top 58%',
+      end: 'bottom 58%',
+      onToggle: self => { if (self.isActive) activate(); }
+    });
+
+    /* each row lifts as it enters */
+    gsap.from(cap, {
+      yPercent: 14, opacity: 0, duration: 1.1, ease: 'apogee',
+      scrollTrigger: { trigger: cap, start: 'top 92%', once: true }
+    });
+    /* body text fades up with the row */
+    gsap.to(q('.cap__body', cap), {
+      opacity: 1, y: 0, duration: 1,
+      scrollTrigger: { trigger: cap, start: 'top 78%', once: true }
+    });
+
+    /* ── click to expand the detail panel ──
+       Height is animated, so the pin's end position moves: refresh once settled. */
+    const toggle = q('[data-cap-toggle]', cap);
+    const more = q('[data-cap-more]', cap);
+    let open = false;
+
+    toggle.addEventListener('click', () => {
+      open = !open;
+      cap.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+
+      gsap.to(more, {
+        height: open ? 'auto' : 0,
+        duration: 0.7,
+        ease: 'apogee',
+        onComplete: () => ScrollTrigger.refresh()
+      });
+      gsap.fromTo(q('.cap__more-in', cap).children,
+        { y: open ? 26 : 0, opacity: open ? 0 : 1 },
+        { y: 0, opacity: open ? 1 : 0, duration: 0.7, stagger: 0.06, ease: 'apogee' });
+
+      /* rotate the plus into a minus */
+      gsap.to(q('.cap__plus i:last-child', cap), {
+        scaleY: open ? 0 : 1, duration: 0.45, ease: 'apogee'
+      });
+
+      /* opening a row also makes it the active one on the stage */
+      if (open) activate();
+    });
+  });
+
+  /* pin the stage beside the list — desktop only, torn down on resize */
+  gsap.matchMedia().add('(min-width: 1101px)', () => {
+    const st = ScrollTrigger.create({
+      trigger: '.caps',
+      start: 'top top',
+      end: 'bottom bottom',
+      pin: '.caps__sticky',
+      pinSpacing: false
+    });
+    return () => st.kill(true);
+  });
+}
+
+/* ─────────────────────────────────────────────
+   11 — STATS + PROCESS
+   ───────────────────────────────────────────── */
+function statsAndProcess() {
+  ScrollTrigger.batch('[data-stat]', {
+    start: 'top 88%',
+    once: true,
+    onEnter: batch => {
+      gsap.from(batch, { yPercent: 40, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'apogee' });
+      batch.forEach(stat => {
+        const num = q('.stat__num', stat);
+        const target = +num.dataset.count;
+        const obj = { v: 0 };
+        gsap.to(obj, {
+          v: target, duration: 2.2, ease: 'power2.out', snap: { v: 1 },
+          onUpdate: () => num.textContent = Math.round(obj.v)
+        });
+      });
+    }
+  });
+
+  gsap.fromTo('.process__line', { drawSVG: '0% 0%' }, {
+    drawSVG: '0% 100%', ease: 'none',
+    scrollTrigger: { trigger: '.process', start: 'top 75%', end: 'bottom 70%', scrub: 0.7 }
+  });
+
+  qa('[data-pstep]').forEach((step, i) => {
+    gsap.timeline({ scrollTrigger: { trigger: '.process__steps', start: 'top 85%', once: true } })
+      .riseIn(step.children, { y: 30, stagger: 0.06 }, i * 0.12);
+  });
+}
+
+/* ─────────────────────────────────────────────
+   12 — COLLECTIVE: Flip view toggle, batch
+        reveal, Draggable recognition strip
+   ───────────────────────────────────────────── */
+function collective() {
+  const container = q('[data-people]');
+  const people = qa('[data-person]');
+  const buttons = qa('.collective__toggle button');
+
+  /* reveal */
+  ScrollTrigger.batch(people, {
+    start: 'top 92%',
+    once: true,
+    onEnter: batch => gsap.from(batch, {
+      yPercent: 22, opacity: 0, duration: 1.1, stagger: 0.07, ease: 'apogee'
+    })
+  });
+  /* the reveal targets the face, not the button — a clip-path on a
+     preserve-3d element would break the backface of the flip */
+  qa('.person__face').forEach(p => {
+    gsap.from(p, {
+      clipPath: 'inset(100% 0% 0% 0%)', duration: 1.2, ease: 'apogee',
+      scrollTrigger: { trigger: p, start: 'top 94%', once: true }
+    });
+  });
+
+  /* ── click a portrait to flip it over to that person's notes ── */
+  const portraits = qa('[data-person-flip]');
+
+  /* overwrite:true throughout — a half-finished flip must lose to the new one,
+     otherwise the slower tween keeps writing and the card ends up face-down */
+  const setFlip = (p, flipped) => {
+    p.classList.toggle('is-flipped', flipped);
+    gsap.to(p, { rotationY: flipped ? 180 : 0, duration: 0.85, ease: 'apogee', overwrite: true });
+    gsap.fromTo(q('.person__bio', p),
+      { opacity: flipped ? 0 : 1, y: flipped ? 12 : 0 },
+      { opacity: flipped ? 1 : 0, y: 0, duration: 0.6, delay: flipped ? 0.34 : 0,
+        ease: 'apogee', overwrite: true });
+  };
+  const resetFlips = except => portraits.forEach(p => {
+    if (p !== except && p.classList.contains('is-flipped')) setFlip(p, false);
+  });
+
+  /* Flip writes its own transforms, so any flip must be undone instantly
+     before the state is captured — an in-flight rotationY would survive it */
+  const hardResetFlips = () => portraits.forEach(p => {
+    if (!p.classList.contains('is-flipped')) return;
+    p.classList.remove('is-flipped');
+    gsap.set(p, { rotationY: 0, overwrite: true });
+    gsap.set(q('.person__bio', p), { opacity: 0, y: 0, overwrite: true });
+  });
+
+  portraits.forEach(portrait => {
+    gsap.set(portrait, { transformPerspective: 900 });
+    portrait.addEventListener('click', () => {
+      const flipped = !portrait.classList.contains('is-flipped');
+      resetFlips(portrait);                        // only one open at a time
+      setFlip(portrait, flipped);
+    });
+  });
+
+  /* Flip: grid ⇄ index without a reflow you can see */
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    if (btn.classList.contains('is-active')) return;
+    const view = btn.dataset.view;
+
+    hardResetFlips();                              // a 3D-flipped card can't be Flipped
+    const state = Flip.getState(people.concat(qa('.person__portrait, .person h3, .person__role')), {
+      props: 'fontSize,borderRadius'
+    });
+
+    buttons.forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    container.classList.toggle('is-grid', view === 'grid');
+    container.classList.toggle('is-index', view === 'index');
+
+    Flip.from(state, {
+      duration: 0.85,
+      ease: 'power3.inOut',
+      stagger: 0.02,
+      absolute: true,
+      nested: true,
+      onComplete: () => ScrollTrigger.refresh()
+    });
+  }));
+
+  /* Draggable + Inertia recognition strip */
+  const strip = q('[data-recog]');
+  const viewport = q('.recog__viewport');
+  const bounds = () => ({ minX: Math.min(0, viewport.clientWidth - strip.scrollWidth - 40), maxX: 0 });
+
+  Draggable.create(strip, {
+    type: 'x',
+    inertia: true,
+    edgeResistance: 0.85,
+    bounds: bounds(),
+    /* dragClickables stays on, so a flick drags and a tap still clicks a pill */
+    onDragStart: () => gsap.to('.recog__track button', { scaleX: 0.96, scaleY: 0.96, duration: 0.4, stagger: 0.01 }),
+    onRelease: () => gsap.to('.recog__track button', { scaleX: 1, scaleY: 1, duration: 0.6, stagger: 0.01 })
+  });
+  ScrollTrigger.addEventListener('refresh', () => {
+    Draggable.get(strip)?.applyBounds(bounds());
+  });
+
+  /* ── click a pill to scramble it into the full citation, then back ── */
+  qa('[data-award]').forEach(pill => {
+    const label = pill.textContent.trim();
+    const detail = pill.dataset.award;
+    let showing = false, revert;
+
+    /* the pill changes width, so re-measure the drag bounds when it settles */
+    const swap = to => gsap.to(pill, {
+      duration: 0.55, ease: 'none', overwrite: true,
+      scrambleText: { text: to, chars: 'upperCase', speed: 0.7 },
+      onComplete: () => Draggable.get(strip)?.applyBounds(bounds())
+    });
+
+    pill.addEventListener('click', () => {
+      revert?.kill();
+      showing = !showing;
+      pill.classList.toggle('is-detail', showing);
+      swap(showing ? detail : label);
+      if (showing) revert = gsap.delayedCall(3.4, () => {
+        showing = false;
+        pill.classList.remove('is-detail');
+        swap(label);
+      });
+    });
+  });
+
+  /* nudge it on entry so it reads as draggable */
+  gsap.fromTo(strip, { x: 0 }, {
+    x: -70, duration: 1.6, ease: 'apogee', yoyo: true, repeat: 1,
+    scrollTrigger: { trigger: '.recog', start: 'top 80%', once: true }
+  });
+}
+
+/* ─────────────────────────────────────────────
+   13 — CONTACT + FOOTER
+   ───────────────────────────────────────────── */
+function contact() {
+  /* status line cycles through live availability */
+  const status = q('[data-status]');
+  const msgs = ['OPEN FOR 2026', 'TAKING BRIEFS', '2 SLOTS LEFT', 'Q3 BOOKED'];
+  const st = gsap.timeline({ repeat: -1, repeatDelay: 2.6 });
+  msgs.forEach((m, i) => st.to(status, {
+    duration: 0.8, ease: 'none',
+    scrambleText: { text: m, chars: 'upperCase', speed: 0.55 }
+  }, i * 3.4));
+
+  /* ScrollSmoother parallax effects — depth without a single scroll listener */
+  if (smoother) {
+    smoother.effects('.footer__word', { speed: 0.8 });
+    smoother.effects('.manifesto__quote', { speed: 0.94 });
+    smoother.effects('.stats__grid', { speed: 0.96 });
+    smoother.effects('.hero__coords', { speed: 1.12 });
+  }
+
+  gsap.from('.footer__word', {
+    scaleX: 1.14, scaleY: 1.14, opacity: 0, duration: 1.6, ease: 'apogee',
+    scrollTrigger: { trigger: '.footer', start: 'top 95%', once: true }
+  });
+  gsap.from('.footer__base > *', {
+    opacity: 0, y: 18, duration: 0.9, stagger: 0.08,
+    scrollTrigger: { trigger: '.footer__base', start: 'top 96%', once: true }
+  });
+  gsap.from('.contact__mail', {
+    yPercent: 40, opacity: 0, duration: 1.2, ease: 'apogee',
+    scrollTrigger: { trigger: '.contact__mail', start: 'top 90%', once: true }
+  });
+  gsap.from('.contact__cols > div', {
+    y: 26, opacity: 0, duration: 1, stagger: 0.08,
+    scrollTrigger: { trigger: '.contact__cols', start: 'top 92%', once: true }
+  });
+}
+
+/* ─────────────────────────────────────────────
+   14 — TOAST
+   One shared confirmation line for anything that
+   acts without navigating.
+   ───────────────────────────────────────────── */
+const toast = (() => {
+  const el = q('[data-toast]');
+  const text = q('[data-toast-text]');
+  let hide;
+
+  return msg => {
+    text.textContent = msg;
+    hide?.kill();
+    gsap.killTweensOf(el);
+    gsap.timeline()
+      .fromTo(el, { yPercent: 120, opacity: 0 },
+                  { yPercent: 0, opacity: 1, duration: 0.6, ease: 'snapBack' });
+    hide = gsap.delayedCall(2.6, () =>
+      gsap.to(el, { yPercent: 120, opacity: 0, duration: 0.45, ease: 'apogee' }));
+  };
+})();
+
+/* ─────────────────────────────────────────────
+   15 — CASE STUDY OVERLAY
+   The clicked artwork flies out of the gallery
+   into the panel, then back again on close.
+   ───────────────────────────────────────────── */
+const CASES = {
+  helios: {
+    idx: '01', year: '2025', title: 'Helios',
+    lede: 'An identity and motion system for a distributed solar utility selling something nobody can see.',
+    facts: [['Client', 'Helios Energy'], ['Scope', 'Brand system, motion, web'],
+            ['Markets', '9 across Europe'], ['Team', '6 people, 3 cities']],
+    text: 'The category was drowning in gradients and stock photography of hands holding seedlings. We went the other way: one geometric sun, one horizon rule, one vermillion. The motion principle is a single sunrise easing curve, applied everywhere from the loading state to the annual report cover.'
+  },
+  nocturne: {
+    idx: '02', year: '2025', title: 'Nocturne',
+    lede: 'An independent record label rebuilt around one custom grotesk and a sleeve grid that never repeats.',
+    facts: [['Client', 'Nocturne Records'], ['Scope', 'Identity, type design, packaging'],
+            ['Releases', '40 sleeves generated'], ['Team', '4 people']],
+    text: 'Every sleeve is the same four concentric rings at a different scale and rotation, so a shelf of releases reads as one label from across the room and as forty distinct records up close. The typeface, Nocturne Grotesk, ships with the label and is theirs outright.'
+  },
+  vantage: {
+    idx: '03', year: '2024', title: 'Vantage',
+    lede: 'A rebrand and design system for a platform managing forty billion dollars of other people\'s money.',
+    facts: [['Client', 'Vantage'], ['Scope', 'Strategy, design system, product'],
+            ['Components', '148 tokenised'], ['Team', '9 people']],
+    text: 'Financial platforms fail on trust, not features. We rebuilt the visual language around legibility at data density — tabular figures everywhere, one accent reserved exclusively for money moving, and a component library the client\'s own engineers extended within a month of handover.'
+  },
+  kosmo: {
+    idx: '04', year: '2024', title: 'Kosmo',
+    lede: 'The launch campaign and film direction for the first commercial low-orbit passenger flight.',
+    facts: [['Client', 'Kosmo'], ['Scope', 'Art direction, film, sound'],
+            ['Deliverables', '3 films, 240 assets'], ['Team', '12 people']],
+    text: 'No CGI rockets. The campaign is built entirely from the geometry of ascent — a triangle inside a circle, held for eleven seconds while the sound design does the work. It ran in four markets and sold out the first two flights in nine days.'
+  },
+  atlas: {
+    idx: '05', year: '2023', title: 'Atlas Foundry',
+    lede: 'A variable typeface family, and the shop that sells it.',
+    facts: [['Client', 'Atlas Foundry'], ['Scope', 'Type design, identity, e-commerce'],
+            ['Family', '3 axes, 54 instances'], ['Team', '5 people']],
+    text: 'We drew the lowercase a for six weeks before anything else happened. Atlas ships as a three-axis variable font with the sources included, sold through a storefront that lets you type your own words into the specimen before you buy.'
+  }
+};
+
+/* The transform that would sit `el` exactly on top of `target`, in el's own
+   untransformed frame. Computed by hand rather than via Flip: Flip.fit only
+   accepts an element or a Flip state (a DOMRect throws), and Flip.from
+   silently no-ops when the source lives inside a pinned, transformed
+   container — which is exactly where these gallery cards live. */
+function offsetTo(el, target) {
+  const cur = el.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const sx = gsap.getProperty(el, 'scaleX') || 1;
+  const sy = gsap.getProperty(el, 'scaleY') || 1;
+  const baseW = cur.width / sx;
+  const baseH = cur.height / sy;
+  return {
+    x: (to.left + to.width / 2) - (cur.left + cur.width / 2) + (gsap.getProperty(el, 'x') || 0),
+    y: (to.top + to.height / 2) - (cur.top + cur.height / 2) + (gsap.getProperty(el, 'y') || 0),
+    scaleX: to.width / baseW,
+    scaleY: to.height / baseH
+  };
+}
+
+function caseStudies() {
+  const overlay = q('[data-case]');
+  const holder = q('[data-case-visual]');
+  const body = q('.case__body');
+  let source = null;                              // the card we flew out of
+  let busy = false;
+
+  /* Scroll lock. ScrollSmoother.paused(true) already blocks the wheel and any
+     native scrollTop, so no CSS lock is needed — and adding one would remove
+     the scrollbar, widen the viewport by its 15px and shift the whole page
+     underneath the scrim. Only the reduced-motion path (no smoother) needs
+     overflow:hidden, and there the gutter is paid back as padding. */
+  const lockScroll = on => {
+    if (smoother) { smoother.paused(on); return; }
+    if (on) {
+      const gutter = window.innerWidth - document.documentElement.clientWidth;
+      document.body.style.paddingRight = gutter ? `${gutter}px` : '';
+      document.body.classList.add('case-open');
+    } else {
+      document.body.classList.remove('case-open');
+      document.body.style.paddingRight = '';
+    }
+  };
+
+  const setText = d => {
+    q('[data-case-idx]').textContent = d.idx;
+    q('[data-case-year]').textContent = d.year;
+    q('[data-case-title]').textContent = d.title;
+    q('[data-case-lede]').textContent = d.lede;
+    q('[data-case-text]').textContent = d.text;
+    q('[data-case-facts]').innerHTML = d.facts
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  };
+
+  function open(id, btn) {
+    if (busy || !CASES[id]) return;
+    busy = true;
+    source = btn;
+    setText(CASES[id]);
+
+    holder.innerHTML = btn.innerHTML;             // clone the artwork, leave the card intact
+    /* the gallery card's artwork carries the inner-parallax transform
+       (scale 1.1 plus an x offset that depends on scroll position, and 1.17
+       while hovered). The case study wants the whole composition, uncropped. */
+    holder.querySelector('.proj__art')?.removeAttribute('style');
+
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    lockScroll(true);
+
+    const from = offsetTo(holder, btn);
+
+    gsap.timeline({
+      onComplete: () => {
+        gsap.set(holder, { clearProps: 'transform,translate,rotate,scale' });
+        busy = false;
+        q('.case__close').focus();
+      }
+    })
+      .fromTo(q('.case__scrim'), { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'apogee' }, 0)
+      /* fly the clone in from the card it was struck from */
+      .fromTo(holder, from,
+        { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.9, ease: 'apogee' }, 0.05)
+      /* fromTo, never from: close() leaves these at opacity 0, so a from()
+         tween would read 0 as the destination and the panel would open blank
+         on every visit after the first. */
+      .fromTo(body.children, { y: 34, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.8, stagger: 0.05, ease: 'apogee' }, 0.35)
+      .fromTo('.case__close', { scale: 0, rotate: -90 },
+        { scale: 1, rotate: 0, duration: 0.6, ease: 'snapBack' }, 0.4);
+  }
+
+  function close() {
+    if (busy || !overlay.classList.contains('is-open')) return;
+    busy = true;
+
+    gsap.timeline({
+      onComplete: () => {
+        overlay.classList.remove('is-open');
+        overlay.setAttribute('aria-hidden', 'true');
+        holder.innerHTML = '';
+        gsap.set(holder, { clearProps: 'all' });
+        lockScroll(false);
+        busy = false;
+        source?.focus();
+      }
+    })
+      .to(body.children, { y: 18, opacity: 0, duration: 0.35, stagger: 0.03, ease: 'apogee' }, 0)
+      .to('.case__close', { scale: 0, duration: 0.3 }, 0)
+      /* fly the clone back onto its card */
+      .to(holder, { ...offsetTo(holder, source), duration: 0.6, ease: 'apogee' }, 0.1)
+      .to(q('.case__scrim'), { opacity: 0, duration: 0.4, ease: 'apogee' }, 0.3);
+  }
+
+  qa('[data-proj-open]').forEach(btn =>
+    btn.addEventListener('click', () => open(btn.dataset.projOpen, btn)));
+
+  qa('[data-case-close]').forEach(el => el.addEventListener('click', () => close()));
+
+  /* the CTA closes first, then scrolls — doing both at once would fight the
+     smoother, which stays paused until the close animation finishes */
+  q('[data-case-cta]')?.addEventListener('click', e => {
+    e.preventDefault();
+    close();
+    gsap.delayedCall(0.8, () => {
+      const target = q('#contact');
+      if (smoother) smoother.scrollTo(target, true, 'top 0px');
+      else gsap.to(window, { scrollTo: { y: target, autoKill: false }, duration: 1.2 });
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') close();
+  });
+}
+
+/* ─────────────────────────────────────────────
+   16 — COPY TO CLIPBOARD
+   ───────────────────────────────────────────── */
+function copyables() {
+  qa('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const value = btn.dataset.copy;
+      const note = btn.dataset.copyNote || 'Copied';
+      try {
+        await navigator.clipboard.writeText(value);
+        toast(`${note} copied — ${value}`);
+      } catch {
+        toast(`${note} — ${value}`);             // clipboard blocked: still show the value
+      }
+      gsap.fromTo(btn, { color: 'var(--accent)' },
+        { color: 'inherit', duration: 1.2, ease: 'apogee' });
+    });
+  });
+}
+
+/* ─────────────────────────────────────────────
+   17 — SMALL PROMISES KEPT
+   Anything that looks clickable does something:
+   the hero wordmark really does drag, the footer
+   wordmark really does go back up.
+   ───────────────────────────────────────────── */
+function affordances() {
+  /* footer wordmark → top */
+  q('[data-top]')?.addEventListener('click', () => {
+    if (smoother) smoother.scrollTo(0, true);
+    else gsap.to(window, { scrollTo: 0, duration: 1.2, ease: 'apogee' });
+  });
+
+  /* the hero wordmark advertises "drag", so let it be dragged */
+  if (reduced || !window.matchMedia('(pointer:fine)').matches) return;
+  const line = q('.hero__title-line');
+
+  Draggable.create(line, {
+    type: 'x,y',
+    inertia: true,
+    edgeResistance: 0.72,
+    bounds: { minX: -90, maxX: 90, minY: -60, maxY: 60 },
+    onPress: () => gsap.to('[data-hero-char]', {
+      scaleY: 0.94, duration: 0.4, stagger: { each: 0.02, from: 'center' }, ease: 'apogee'
+    }),
+    onRelease() {
+      gsap.to(this.target, { x: 0, y: 0, duration: 1.5, ease: 'elastic.out(1, 0.42)' });
+      gsap.to('[data-hero-char]', {
+        scaleY: 1, duration: 0.9, stagger: { each: 0.03, from: 'center' }, ease: 'apogee'
+      });
+    }
+  });
+}
+
+/* ─────────────────────────────────────────────
+   BOOT
+   ───────────────────────────────────────────── */
+document.fonts.ready.then(() => {
+  buildSplits();
+  hero();
+  cursor();
+  navigation();
+  ticker();
+  manifesto();
+  work();
+  capabilities();
+  statsAndProcess();
+  collective();
+  contact();
+  caseStudies();
+  copyables();
+  affordances();
+
+  ScrollTrigger.refresh();
+
+  if (reduced) {
+    /* nothing to reveal — no intro ran, so every element is already at rest */
+    q('.loader')?.remove();
+    gsap.set('.cap__body', { opacity: 1 });
+    gsap.set('.cursor', { display: 'none' });
+  } else {
+    intro();
+  }
+});

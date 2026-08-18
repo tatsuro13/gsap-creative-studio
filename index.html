@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>APOGEE — Creative Collective</title>
+<meta name="description" content="APOGEE is a creative collective building brand systems with velocity. Strategy, identity, motion, digital product and type design. Tokyo — Berlin — Remote.">
+<meta name="author" content="Apogee Collective K.K.">
+<meta name="theme-color" content="#0E0E10">
+
+<!-- ⚠ Crawlers require absolute URLs for og:image and og:url.
+     Replace https://apogee.studio with the real origin before deploying. -->
+<link rel="canonical" href="https://apogee.studio/">
+
+<!-- ══ Open Graph ══ -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="APOGEE">
+<meta property="og:title" content="APOGEE — Creative Collective">
+<meta property="og:description" content="A collective of designers, directors and technologists building brand systems that move. Strategy, identity, motion, digital product and type design.">
+<meta property="og:url" content="https://apogee.studio/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://apogee.studio/og.png">
+<meta property="og:image:secure_url" content="https://apogee.studio/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The APOGEE wordmark set in a geometric sans on near-black, beside a cropped vermillion disc, above the line “We take brands to their farthest point.”">
+
+<!-- ══ X / Twitter ══ -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="APOGEE — Creative Collective">
+<meta name="twitter:description" content="A collective of designers, directors and technologists building brand systems that move.">
+<meta name="twitter:image" content="https://apogee.studio/og.png">
+<meta name="twitter:image:alt" content="The APOGEE wordmark on near-black beside a cropped vermillion disc.">
+
+<!-- ══ Icons ══ -->
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+
+<link rel="stylesheet" href="assets/css/style.css">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "APOGEE",
+  "legalName": "Apogee Collective K.K.",
+  "url": "https://apogee.studio/",
+  "logo": "https://apogee.studio/assets/brand/icon-512.png",
+  "image": "https://apogee.studio/og.png",
+  "email": "hello@apogee.studio",
+  "telephone": "+81-3-6427-0016",
+  "foundingDate": "2016",
+  "description": "A creative collective building brand systems with velocity — strategy, identity, motion, digital product and type design.",
+  "address": [
+    { "@type": "PostalAddress", "streetAddress": "2-11-3 Meguro", "addressLocality": "Shibuya-ku", "addressRegion": "Tokyo", "postalCode": "150-0021", "addressCountry": "JP" },
+    { "@type": "PostalAddress", "streetAddress": "Oranienstraße 185", "addressLocality": "Berlin", "postalCode": "10999", "addressCountry": "DE" }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- ══════════ ATMOSPHERE ══════════ -->
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- ══════════ CURSOR ══════════ -->
+<div class="cursor" aria-hidden="true">
+  <div class="cursor__ring"></div>
+  <div class="cursor__dot"></div>
+  <div class="cursor__label"><span></span></div>
+</div>
+
+<!-- ══════════ PRELOADER ══════════ -->
+<div class="loader" aria-hidden="true">
+  <div class="loader__grid">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="loader__inner">
+    <div class="loader__meta">
+      <span class="mono">APOGEE / CREATIVE COLLECTIVE</span>
+      <span class="mono">EST. 2016</span>
+    </div>
+    <div class="loader__words">
+      <div class="loader__word"><span>STRATEGY</span></div>
+      <div class="loader__word"><span>IDENTITY</span></div>
+      <div class="loader__word"><span>MOTION</span></div>
+      <div class="loader__word"><span>APOGEE</span></div>
+    </div>
+    <div class="loader__bottom">
+      <div class="loader__bar"><i></i></div>
+      <div class="loader__count mono"><span class="loader__num">000</span></div>
+    </div>
+  </div>
+  <div class="loader__curtain"></div>
+</div>
+
+<!-- ══════════ NAV ══════════ -->
+<header class="nav" data-nav>
+  <a href="#top" class="nav__mark" data-cursor="home" aria-label="APOGEE home">
+    <svg viewBox="0 0 40 40" class="nav__glyph" aria-hidden="true">
+      <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle class="nav__glyph-sat" cx="20" cy="2" r="3.2" fill="currentColor"/>
+      <path d="M11 27 L20 9 L29 27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="bevel"/>
+    </svg>
+    <span class="nav__wordmark">APOGEE</span>
+  </a>
+
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#work" data-scramble>Work</a>
+    <a href="#capabilities" data-scramble>Capabilities</a>
+    <a href="#collective" data-scramble>Collective</a>
+    <a href="#contact" data-scramble>Contact</a>
+  </nav>
+
+  <div class="nav__right">
+    <span class="nav__clock mono" data-clock>--:--:-- BERLIN</span>
+    <a href="#contact" class="btn-pill" data-magnetic data-cursor="go">
+      <span>Start a project</span>
+      <i class="btn-pill__dot"></i>
+    </a>
+  </div>
+
+  <button class="nav__burger" aria-label="Menu" data-burger><i></i><i></i></button>
+  <div class="nav__progress"><i data-progress></i></div>
+</header>
+
+<!-- ══════════ MOBILE MENU ══════════ -->
+<div class="menu" data-menu>
+  <div class="menu__list">
+    <a href="#work"><em class="mono">01</em>Work</a>
+    <a href="#manifesto"><em class="mono">02</em>Manifesto</a>
+    <a href="#capabilities"><em class="mono">03</em>Capabilities</a>
+    <a href="#collective"><em class="mono">04</em>Collective</a>
+    <a href="#contact"><em class="mono">05</em>Contact</a>
+  </div>
+  <div class="menu__foot mono">TOKYO — BERLIN — REMOTE</div>
+</div>
+
+
+<!-- ══════════ TOAST ══════════ -->
+<div class="toast" data-toast role="status" aria-live="polite"><span data-toast-text></span></div>
+
+<!-- ══════════ CASE STUDY OVERLAY ══════════ -->
+<div class="case" data-case role="dialog" aria-modal="true" aria-labelledby="case-title" aria-hidden="true">
+  <div class="case__scrim" data-case-close></div>
+  <button class="case__close" data-case-close data-cursor="close" aria-label="Close case study">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 L19 19 M19 5 L5 19" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+  </button>
+  <div class="case__inner">
+    <div class="case__visual" data-case-visual></div>
+    <div class="case__body">
+      <div class="case__head">
+        <span class="mono accent" data-case-idx>01</span>
+        <span class="mono dim" data-case-year>2025</span>
+      </div>
+      <h2 class="case__title" id="case-title" data-case-title>Helios</h2>
+      <p class="case__lede" data-case-lede></p>
+      <dl class="case__facts mono" data-case-facts></dl>
+      <p class="case__text" data-case-text></p>
+      <a href="#contact" class="btn-pill case__cta" data-magnetic data-case-cta data-cursor="go">
+        <span>Start something like this</span><i class="btn-pill__dot"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div id="smooth-wrapper">
+<div id="smooth-content">
+<main id="top">
+
+  <!-- ══════════ HERO ══════════ -->
+  <section class="hero" data-theme="dark">
+    <div class="hero__rules" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <svg class="hero__orbit" viewBox="0 0 1200 1200" aria-hidden="true">
+      <ellipse class="orbit-ring" cx="600" cy="600" rx="540" ry="540" fill="none" stroke="currentColor" stroke-width="1"/>
+      <ellipse class="orbit-ring" cx="600" cy="600" rx="390" ry="390" fill="none" stroke="currentColor" stroke-width="1"/>
+      <ellipse class="orbit-ring" cx="600" cy="600" rx="240" ry="240" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path id="orbitPath" class="orbit-ellipse" d="M600,60 A540,540 0 1,1 599,60 Z" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 8"/>
+      <g class="orbit-sat"><circle r="7" fill="currentColor"/><circle r="20" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/></g>
+      <g class="orbit-sat-2"><rect x="-5" y="-5" width="10" height="10" fill="currentColor"/></g>
+    </svg>
+
+    <div class="hero__top">
+      <p class="hero__eyebrow mono" data-split="lines">A collective of designers,<br>directors and technologists —<br>building brands that move.</p>
+      <p class="hero__coords mono" data-split="lines">35.6764° N<br>139.6500° E</p>
+    </div>
+
+    <h1 class="hero__title" data-cursor="drag">
+      <span class="hero__title-line"><span data-hero-char>A</span><span data-hero-char>P</span><span data-hero-char>O</span><span data-hero-char>G</span><span data-hero-char>E</span><span data-hero-char>E</span></span>
+    </h1>
+
+    <div class="hero__bottom">
+      <div class="hero__statement">
+        <h2 data-split="lines">We take brands to their <em>farthest</em> point.</h2>
+      </div>
+      <div class="hero__meta">
+        <div class="hero__meta-row"><span class="mono dim">EST.</span><span class="mono">2016</span></div>
+        <div class="hero__meta-row"><span class="mono dim">BASE</span><span class="mono">TOKYO / BERLIN</span></div>
+        <div class="hero__meta-row"><span class="mono dim">STATUS</span><span class="mono accent" data-status>OPEN FOR 2026</span></div>
+      </div>
+      <a href="#manifesto" class="hero__scroll" data-cursor="scroll">
+        <span class="mono">SCROLL</span>
+        <svg viewBox="0 0 12 40" aria-hidden="true"><path class="scroll-line" d="M6 0 V32" stroke="currentColor" stroke-width="1"/><path d="M1 27 L6 34 L11 27" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ══════════ TICKER ══════════ -->
+  <section class="ticker" data-theme="accent" aria-hidden="true">
+    <div class="ticker__track" data-marquee>
+      <div class="ticker__set">
+        <span>Brand Strategy</span><i>✳</i><span>Identity Systems</span><i>✳</i><span>Motion &amp; Film</span><i>✳</i><span>Digital Product</span><i>✳</i><span>Type Design</span><i>✳</i><span>Sound</span><i>✳</i>
+      </div>
+      <div class="ticker__set">
+        <span>Brand Strategy</span><i>✳</i><span>Identity Systems</span><i>✳</i><span>Motion &amp; Film</span><i>✳</i><span>Digital Product</span><i>✳</i><span>Type Design</span><i>✳</i><span>Sound</span><i>✳</i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ MANIFESTO ══════════ -->
+  <section class="manifesto" id="manifesto" data-theme="paper">
+    <div class="sec-head">
+      <span class="sec-head__idx mono">01</span>
+      <span class="sec-head__label mono" data-split="chars">Manifesto</span>
+    </div>
+
+    <blockquote class="manifesto__quote">
+      <p data-split="words">Most brands stand still. We build the ones that <em data-scramble-loop>orbit</em> — systems with velocity, engineered to be recognised from a distance and felt up close.</p>
+    </blockquote>
+
+    <div class="tenets">
+      <article class="tenet" data-tenet>
+        <span class="tenet__idx mono">01</span>
+        <h3>Distance creates clarity.</h3>
+        <p>A mark that survives being shrunk, cropped and stolen is a mark that works. We design for the worst-case viewport first.</p>
+      </article>
+      <article class="tenet" data-tenet>
+        <span class="tenet__idx mono">02</span>
+        <h3>Restraint is confidence.</h3>
+        <p>Geometry, one accent, and the nerve to leave the rest empty. Loud is cheap; inevitable is expensive.</p>
+      </article>
+      <article class="tenet" data-tenet>
+        <span class="tenet__idx mono">03</span>
+        <h3>Motion is meaning.</h3>
+        <p>How a brand moves says more than what it says. Every ease is a personality decision, so we write them down.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════ WORK (horizontal pin) ══════════ -->
+  <section class="work" id="work" data-theme="dark">
+    <div class="work__head">
+      <div class="sec-head">
+        <span class="sec-head__idx mono">02</span>
+        <span class="sec-head__label mono">Selected Work</span>
+      </div>
+      <span class="mono dim work__hint">DRAG / SCROLL →</span>
+    </div>
+
+    <div class="work__viewport">
+      <div class="work__track" data-work-track>
+
+        <article class="proj" data-proj>
+          <button class="proj__visual" data-proj-open="helios" data-cursor="open" aria-label="Open the Helios case study">
+            <svg viewBox="0 0 600 760" class="proj__art">
+              <rect width="600" height="760" fill="#EDE7DB"/>
+              <circle class="pa" cx="300" cy="300" r="180" fill="#FF3B0F"/>
+              <path class="pa" d="M0 480 H600" stroke="#0E0E10" stroke-width="1"/>
+              <g class="pa" fill="none" stroke="#0E0E10" stroke-width="1">
+                <path d="M120 520 V700"/><path d="M180 560 V700"/><path d="M240 500 V700"/><path d="M300 590 V700"/><path d="M360 540 V700"/><path d="M420 620 V700"/><path d="M480 560 V700"/>
+              </g>
+              <text class="pa" x="42" y="92" fill="#0E0E10" font-family="Jost" font-size="20" letter-spacing="4">HELIOS</text>
+            </svg>
+            <span class="proj__tag mono">2025</span>
+          </button>
+          <div class="proj__info">
+            <span class="proj__idx mono">01</span>
+            <h3>Helios</h3>
+            <p class="proj__desc">Identity and motion system for a distributed solar utility.</p>
+            <ul class="proj__tags mono"><li>Brand System</li><li>Motion</li><li>Web</li></ul>
+          </div>
+        </article>
+
+        <article class="proj" data-proj>
+          <button class="proj__visual" data-proj-open="nocturne" data-cursor="open" aria-label="Open the Nocturne case study">
+            <svg viewBox="0 0 600 760" class="proj__art">
+              <rect width="600" height="760" fill="#0A0A0B"/>
+              <g class="pa" stroke="#EDE7DB" stroke-width="1" fill="none">
+                <circle cx="300" cy="380" r="250"/><circle cx="300" cy="380" r="190"/><circle cx="300" cy="380" r="130"/><circle cx="300" cy="380" r="70"/>
+              </g>
+              <circle class="pa" cx="300" cy="380" r="18" fill="#1F3BFF"/>
+              <path class="pa" d="M50 380 H550" stroke="#1F3BFF" stroke-width="1"/>
+              <text class="pa" x="42" y="92" fill="#EDE7DB" font-family="Jost" font-size="20" letter-spacing="4">NOCTURNE</text>
+              <text class="pa" x="42" y="690" fill="#EDE7DB" font-family="Jost" font-size="72" letter-spacing="-2" opacity=".18">SIDE B</text>
+            </svg>
+            <span class="proj__tag mono">2025</span>
+          </button>
+          <div class="proj__info">
+            <span class="proj__idx mono">02</span>
+            <h3>Nocturne</h3>
+            <p class="proj__desc">A record label rebuilt around one custom grotesk and a sleeve grid.</p>
+            <ul class="proj__tags mono"><li>Identity</li><li>Type Design</li><li>Packaging</li></ul>
+          </div>
+        </article>
+
+        <article class="proj" data-proj>
+          <button class="proj__visual" data-proj-open="vantage" data-cursor="open" aria-label="Open the Vantage case study">
+            <svg viewBox="0 0 600 760" class="proj__art">
+              <rect width="600" height="760" fill="#EDE7DB"/>
+              <g class="pa" fill="#0E0E10">
+                <rect x="60" y="500" width="70" height="180"/><rect x="150" y="420" width="70" height="260"/><rect x="240" y="330" width="70" height="350"/><rect x="330" y="380" width="70" height="300"/><rect x="420" y="200" width="70" height="480"/>
+              </g>
+              <path class="pa" d="M60 300 L200 260 L340 180 L470 120" fill="none" stroke="#FF3B0F" stroke-width="3"/>
+              <circle class="pa" cx="470" cy="120" r="8" fill="#FF3B0F"/>
+              <text class="pa" x="42" y="92" fill="#0E0E10" font-family="Jost" font-size="20" letter-spacing="4">VANTAGE</text>
+            </svg>
+            <span class="proj__tag mono">2024</span>
+          </button>
+          <div class="proj__info">
+            <span class="proj__idx mono">03</span>
+            <h3>Vantage</h3>
+            <p class="proj__desc">Rebrand and design system for a platform managing $40B in assets.</p>
+            <ul class="proj__tags mono"><li>Strategy</li><li>Design System</li><li>Product</li></ul>
+          </div>
+        </article>
+
+        <article class="proj" data-proj>
+          <button class="proj__visual" data-proj-open="kosmo" data-cursor="open" aria-label="Open the Kosmo case study">
+            <svg viewBox="0 0 600 760" class="proj__art">
+              <rect width="600" height="760" fill="#FF3B0F"/>
+              <path class="pa" d="M300 120 L470 620 H130 Z" fill="none" stroke="#0E0E10" stroke-width="2"/>
+              <path class="pa" d="M300 220 L400 560 H200 Z" fill="#0E0E10"/>
+              <circle class="pa" cx="300" cy="400" r="300" fill="none" stroke="#0E0E10" stroke-width="1" stroke-dasharray="4 10"/>
+              <text class="pa" x="42" y="92" fill="#0E0E10" font-family="Jost" font-size="20" letter-spacing="4">KOSMO</text>
+            </svg>
+            <span class="proj__tag mono">2024</span>
+          </button>
+          <div class="proj__info">
+            <span class="proj__idx mono">04</span>
+            <h3>Kosmo</h3>
+            <p class="proj__desc">Launch campaign and film direction for commercial low-orbit flight.</p>
+            <ul class="proj__tags mono"><li>Art Direction</li><li>Film</li><li>Sound</li></ul>
+          </div>
+        </article>
+
+        <article class="proj" data-proj>
+          <button class="proj__visual" data-proj-open="atlas" data-cursor="open" aria-label="Open the Atlas Foundry case study">
+            <svg viewBox="0 0 600 760" class="proj__art">
+              <rect width="600" height="760" fill="#08080A"/>
+              <text class="pa" x="300" y="330" fill="#EDE7DB" font-family="Jost" font-size="230" font-weight="500" text-anchor="middle" letter-spacing="-10">Aa</text>
+              <path class="pa" d="M60 380 H540" stroke="#FF3B0F" stroke-width="1"/>
+              <path class="pa" d="M60 250 H540" stroke="#EDE7DB" stroke-width="1" opacity=".3"/>
+              <g class="pa" fill="#EDE7DB" opacity=".55" font-family="Jost" font-size="26" letter-spacing="6">
+                <text x="60" y="470">ABCDEFGHIJ</text><text x="60" y="520">KLMNOPQRS</text><text x="60" y="570">TUVWXYZ&amp;</text>
+              </g>
+              <text class="pa" x="42" y="92" fill="#EDE7DB" font-family="Jost" font-size="20" letter-spacing="4">ATLAS FOUNDRY</text>
+            </svg>
+            <span class="proj__tag mono">2023</span>
+          </button>
+          <div class="proj__info">
+            <span class="proj__idx mono">05</span>
+            <h3>Atlas Foundry</h3>
+            <p class="proj__desc">A variable typeface family and the shop that sells it.</p>
+            <ul class="proj__tags mono"><li>Type Design</li><li>Identity</li><li>E-commerce</li></ul>
+          </div>
+        </article>
+
+        <div class="work__end">
+          <p class="mono">END OF SELECTION</p>
+          <h3>More on request</h3>
+          <a href="#contact" class="link-underline" data-cursor="go">Ask for the full index</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CAPABILITIES ══════════ -->
+  <section class="caps" id="capabilities" data-theme="paper">
+    <div class="caps__col">
+      <div class="caps__sticky">
+        <div class="sec-head">
+          <span class="sec-head__idx mono">03</span>
+          <span class="sec-head__label mono">Capabilities</span>
+        </div>
+        <div class="caps__stage">
+          <svg class="caps__shape" viewBox="0 0 300 300" aria-hidden="true">
+            <path data-morph-target d="M150,20 A130,130 0 1,1 149,20 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path class="caps__shape-fill" data-morph-fill d="M150,60 A90,90 0 1,1 149,60 Z"/>
+          </svg>
+          <span class="caps__bignum" data-cap-num>01</span>
+        </div>
+      </div>
+    </div>
+
+    <ol class="caps__list">
+      <li class="cap" data-cap data-shape="circle">
+        <h3 class="cap__head">
+          <button class="cap__toggle" data-cap-toggle aria-expanded="false" data-cursor="expand">
+            <span class="cap__idx mono">01</span>
+            <span class="cap__name">Brand Strategy</span>
+            <span class="cap__plus" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </h3>
+        <div class="cap__body">
+          <p>Positioning, naming, narrative and architecture. We start with the argument, not the logo — because a mark can only carry a point of view that already exists.</p>
+          <ul class="mono"><li>Research &amp; audits</li><li>Naming</li><li>Messaging</li><li>Architecture</li></ul>
+        </div>
+        <div class="cap__more" data-cap-more>
+          <div class="cap__more-in">
+            <p>We run strategy as a series of arguments you can disagree with in the room, not a deck delivered at the end. Every engagement opens with an audit of what your category has already worn out.</p>
+            <dl class="cap__specs mono">
+            <div><dt>Typical duration</dt><dd>8–12 weeks</dd></div>
+            <div><dt>Starts with</dt><dd>Stakeholder interviews</dd></div>
+            <div><dt>You get</dt><dd>Positioning, naming, narrative</dd></div>
+            <div><dt>Led by</dt><dd>Mira Solberg</dd></div>
+            </dl>
+          </div>
+        </div>
+      </li>
+      <li class="cap" data-cap data-shape="square">
+        <h3 class="cap__head">
+          <button class="cap__toggle" data-cap-toggle aria-expanded="false" data-cursor="expand">
+            <span class="cap__idx mono">02</span>
+            <span class="cap__name">Identity Systems</span>
+            <span class="cap__plus" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </h3>
+        <div class="cap__body">
+          <p>Marks, typography, colour and the rules that keep them alive after we leave. Delivered as living documentation, not a PDF nobody opens.</p>
+          <ul class="mono"><li>Logotype</li><li>Type systems</li><li>Colour</li><li>Guidelines</li></ul>
+        </div>
+        <div class="cap__more" data-cap-more>
+          <div class="cap__more-in">
+            <p>Marks are drawn at 16px before they are drawn at 16 metres. We ship the system as living documentation your team can edit, with the motion rules written as easing curves rather than adjectives.</p>
+            <dl class="cap__specs mono">
+            <div><dt>Typical duration</dt><dd>10–16 weeks</dd></div>
+            <div><dt>Starts with</dt><dd>Territory sketches</dd></div>
+            <div><dt>You get</dt><dd>Marks, type, colour, guidelines</dd></div>
+            <div><dt>Led by</dt><dd>Yusuke Arai</dd></div>
+            </dl>
+          </div>
+        </div>
+      </li>
+      <li class="cap" data-cap data-shape="tri">
+        <h3 class="cap__head">
+          <button class="cap__toggle" data-cap-toggle aria-expanded="false" data-cursor="expand">
+            <span class="cap__idx mono">03</span>
+            <span class="cap__name">Digital Product</span>
+            <span class="cap__plus" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </h3>
+        <div class="cap__body">
+          <p>Design systems, marketing platforms and prototypes built with engineers in the room from week one. Componentised, tokenised, shipped.</p>
+          <ul class="mono"><li>Design systems</li><li>Web platforms</li><li>Prototyping</li><li>Front-end</li></ul>
+        </div>
+        <div class="cap__more" data-cap-more>
+          <div class="cap__more-in">
+            <p>Engineers join in week one, so nothing gets designed that cannot be built. Tokens first, components second, pages last — which is the reverse of how most agencies hand over.</p>
+            <dl class="cap__specs mono">
+            <div><dt>Typical duration</dt><dd>12–20 weeks</dd></div>
+            <div><dt>Starts with</dt><dd>Token architecture</dd></div>
+            <div><dt>You get</dt><dd>Design system, platform, docs</dd></div>
+            <div><dt>Led by</dt><dd>Rafael Cruz</dd></div>
+            </dl>
+          </div>
+        </div>
+      </li>
+      <li class="cap" data-cap data-shape="cross">
+        <h3 class="cap__head">
+          <button class="cap__toggle" data-cap-toggle aria-expanded="false" data-cursor="expand">
+            <span class="cap__idx mono">04</span>
+            <span class="cap__name">Motion &amp; Film</span>
+            <span class="cap__plus" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </h3>
+        <div class="cap__body">
+          <p>Direction, animation and sound. Motion principles written as easing curves and timing rules, so the brand moves the same in every hand.</p>
+          <ul class="mono"><li>Art direction</li><li>Film</li><li>3D &amp; CGI</li><li>Sound design</li></ul>
+        </div>
+        <div class="cap__more" data-cap-more>
+          <div class="cap__more-in">
+            <p>A brand that moves inconsistently reads as two brands. We define the timing, the easing and the sound so the thirty-second film and the button press feel like the same company.</p>
+            <dl class="cap__specs mono">
+            <div><dt>Typical duration</dt><dd>6–14 weeks</dd></div>
+            <div><dt>Starts with</dt><dd>Motion principles</dd></div>
+            <div><dt>You get</dt><dd>Films, motion kit, sound</dd></div>
+            <div><dt>Led by</dt><dd>Tomás Ferreira</dd></div>
+            </dl>
+          </div>
+        </div>
+      </li>
+      <li class="cap" data-cap data-shape="diamond">
+        <h3 class="cap__head">
+          <button class="cap__toggle" data-cap-toggle aria-expanded="false" data-cursor="expand">
+            <span class="cap__idx mono">05</span>
+            <span class="cap__name">Type Design</span>
+            <span class="cap__plus" aria-hidden="true"><i></i><i></i></span>
+          </button>
+        </h3>
+        <div class="cap__body">
+          <p>Custom typefaces, wordmarks and variable families drawn in-house. The most durable proprietary asset a brand can own.</p>
+          <ul class="mono"><li>Custom faces</li><li>Variable fonts</li><li>Wordmarks</li><li>Licensing</li></ul>
+        </div>
+        <div class="cap__more" data-cap-more>
+          <div class="cap__more-in">
+            <p>A licence expires. A typeface you own does not. We draw variable families in-house and hand over the sources, the tests and the licence you never have to renew.</p>
+            <dl class="cap__specs mono">
+            <div><dt>Typical duration</dt><dd>16–28 weeks</dd></div>
+            <div><dt>Starts with</dt><dd>Drawing the lowercase a</dd></div>
+            <div><dt>You get</dt><dd>Variable family, sources, licence</dd></div>
+            <div><dt>Led by</dt><dd>Lena Vogt</dd></div>
+            </dl>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ══════════ STATS ══════════ -->
+  <section class="stats" data-theme="dark">
+    <div class="stats__grid">
+      <div class="stat" data-stat>
+        <span class="stat__num" data-count="240">0</span>
+        <span class="stat__label mono">Projects shipped</span>
+      </div>
+      <div class="stat" data-stat>
+        <span class="stat__num" data-count="24">0</span>
+        <span class="stat__label mono">Collective members</span>
+      </div>
+      <div class="stat" data-stat>
+        <span class="stat__num" data-count="19">0</span>
+        <span class="stat__label mono">Countries</span>
+      </div>
+      <div class="stat" data-stat>
+        <span class="stat__num" data-count="31">0</span>
+        <span class="stat__label mono">Awards &amp; honours</span>
+      </div>
+    </div>
+
+    <!-- process -->
+    <div class="process">
+      <div class="sec-head">
+        <span class="sec-head__idx mono">04</span>
+        <span class="sec-head__label mono">How we work</span>
+      </div>
+      <div class="process__rail">
+        <svg class="process__svg" viewBox="0 0 1200 4" preserveAspectRatio="none" aria-hidden="true">
+          <path class="process__line" d="M0 2 H1200" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <div class="process__steps">
+          <div class="pstep" data-pstep><span class="mono">01</span><h4>Signal</h4><p>Two weeks of listening. Interviews, audits, category teardown.</p></div>
+          <div class="pstep" data-pstep><span class="mono">02</span><h4>Structure</h4><p>The argument, the architecture, the territory. Decisions on paper.</p></div>
+          <div class="pstep" data-pstep><span class="mono">03</span><h4>Craft</h4><p>Design, type, motion, build. Weekly, in the open, no big reveals.</p></div>
+          <div class="pstep" data-pstep><span class="mono">04</span><h4>Orbit</h4><p>Rollout, training, and a system your team can run without us.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ COLLECTIVE ══════════ -->
+  <section class="collective" id="collective" data-theme="paper">
+    <div class="collective__head">
+      <div class="sec-head">
+        <span class="sec-head__idx mono">05</span>
+        <span class="sec-head__label mono">The Collective</span>
+      </div>
+      <p class="collective__intro" data-split="lines">Twenty-four independent practitioners on one shared operating system. We assemble the team around the problem — never the other way round.</p>
+      <div class="collective__toggle" role="tablist" aria-label="Collective view">
+        <button data-view="grid" class="is-active" role="tab" aria-selected="true">Grid</button>
+        <button data-view="index" role="tab" aria-selected="false">Index</button>
+      </div>
+    </div>
+
+    <div class="people is-grid" data-people>
+      <article class="person" data-person>
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Mira Solberg">
+          <span class="person__face">
+            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#DDD5C6"/><circle cx="150" cy="150" r="78" fill="#0E0E10"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#0E0E10"/></svg>
+            <span class="person__initials">MS</span>
+          </span>
+          <span class="person__back">
+            <span class="person__bio">Founded APOGEE in 2016 after a decade running strategy for two holding-company agencies. Writes the argument before anyone opens a drawing tool.</span>
+            <span class="person__more mono">MS — read more ↗</span>
+          </span>
+        </button>
+        <h3>Mira Solberg</h3>
+        <span class="person__role mono">Founder / Strategy</span>
+      </article>
+      <article class="person" data-person>
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Yusuke Arai">
+          <span class="person__face">
+            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#FF3B0F"/><circle cx="150" cy="150" r="78" fill="#0E0E10"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#0E0E10"/></svg>
+            <span class="person__initials">YA</span>
+          </span>
+          <span class="person__back">
+            <span class="person__bio">Twelve years between Tokyo and Basel. Believes a logo is finished when you can no longer remove anything from it.</span>
+            <span class="person__more mono">YA — read more ↗</span>
+          </span>
+        </button>
+        <h3>Yusuke Arai</h3>
+        <span class="person__role mono">Creative Director</span>
+      </article>
+      <article class="person" data-person>
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Nia Okonkwo">
+          <span class="person__face">
+            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#0E0E10"/><circle cx="150" cy="150" r="78" fill="#EDE7DB"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#EDE7DB"/></svg>
+            <span class="person__initials">NO</span>
+          </span>
+          <span class="person__back">
+            <span class="person__bio">Leads design across the collective. Obsessive about the 16px case — if it survives there, it survives anywhere.</span>
+            <span class="person__more mono">NO — read more ↗</span>
+          </span>
+        </button>
+        <h3>Nia Okonkwo</h3>
+        <span class="person__role mono">Design Lead</span>
+      </article>
+      <article class="person" data-person>
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Tomás Ferreira">
+          <span class="person__face">
+            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#1F3BFF"/><circle cx="150" cy="150" r="78" fill="#EDE7DB"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#EDE7DB"/></svg>
+            <span class="person__initials">TF</span>
+          </span>
+          <span class="person__back">
+            <span class="person__bio">Directs film and motion. Keeps a written library of easing curves and will argue about 80 milliseconds.</span>
+            <span class="person__more mono">TF — read more ↗</span>
+          </span>
+        </button>
+        <h3>Tomás Ferreira</h3>
+        <span class="person__role mono">Motion Director</span>
+      </article>
+      <article class="person" data-person>
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Lena Vogt">
+          <span class="person__face">
+            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#DDD5C6"/><rect x="72" y="72" width="156" height="156" fill="#0E0E10"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#0E0E10"/></svg>
+            <span class="person__initials">LV</span>
+          </span>
+          <span class="person__back">
+            <span class="person__bio">Draws typefaces. Started at a foundry in Leipzig, now builds variable families that outlive the campaigns.</span>
+            <span class="person__more mono">LV — read more ↗</span>
+          </span>
+        </button>
+        <h3>Lena Vogt</h3>
+        <span class="person__role mono">Type Design</span>
+      </article>
+      <article class="person" data-person>
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Rafael Cruz">
+          <span class="person__face">
+            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#141416"/><circle cx="150" cy="150" r="78" fill="#FF3B0F"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#EDE7DB"/></svg>
+            <span class="person__initials">RC</span>
+          </span>
+          <span class="person__back">
+            <span class="person__bio">Builds the things we design. Design tokens first, components second, pages last — never the other way round.</span>
+            <span class="person__more mono">RC — read more ↗</span>
+          </span>
+        </button>
+        <h3>Rafael Cruz</h3>
+        <span class="person__role mono">Technology</span>
+      </article>
+      <article class="person" data-person>
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Inês Duarte">
+          <span class="person__face">
+            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#DDD5C6"/><path d="M150 60 L228 228 H72 Z" fill="#0E0E10"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#0E0E10"/></svg>
+            <span class="person__initials">ID</span>
+          </span>
+          <span class="person__back">
+            <span class="person__bio">Runs production across nine time zones. The reason weekly builds actually ship on Wednesdays.</span>
+            <span class="person__more mono">ID — read more ↗</span>
+          </span>
+        </button>
+        <h3>Inês Duarte</h3>
+        <span class="person__role mono">Executive Producer</span>
+      </article>
+      <article class="person" data-person>
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Kai Lindqvist">
+          <span class="person__face">
+            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#0E0E10"/><circle cx="150" cy="150" r="78" fill="none" stroke="#EDE7DB" stroke-width="6"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#EDE7DB"/></svg>
+            <span class="person__initials">KL</span>
+          </span>
+          <span class="person__back">
+            <span class="person__bio">Sound design and sonic identity. Argues, correctly, that most brands forget they can be heard.</span>
+            <span class="person__more mono">KL — read more ↗</span>
+          </span>
+        </button>
+        <h3>Kai Lindqvist</h3>
+        <span class="person__role mono">Sound</span>
+      </article>
+    </div>
+
+    <!-- recognition — draggable -->
+    <div class="recog">
+      <span class="mono dim recog__label">Recognition — drag to explore</span>
+      <div class="recog__viewport">
+        <div class="recog__track" data-recog>
+          <button data-award="Yellow Pencil · Brand Expression · 2025" data-cursor="detail">D&amp;AD Yellow Pencil</button><button data-award="TDC Certificate of Excellence · Atlas · 2024" data-cursor="detail">Type Directors Club</button><button data-award="Site of the Day ×6 · SOTM Nov 2024" data-cursor="detail">Awwwards SOTD ×6</button><button data-award="Shortlist · Design · Kosmo · 2024" data-cursor="detail">Cannes Lions Shortlist</button><button data-award="Bronze Cube · Packaging · Nocturne · 2025" data-cursor="detail">ADC Bronze Cube</button><button data-award="Red Dot: Brands &amp; Communication · 2024" data-cursor="detail">Red Dot 2024</button><button data-award="Design Annual 65 · Selected · 2024" data-cursor="detail">Communication Arts</button><button data-award="Nominee · Best Visual Design · 2023" data-cursor="detail">Webby Nominee</button><button data-award="Tokyo TDC Annual · Excellent Work · 2023" data-cursor="detail">Tokyo TDC</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CONTACT ══════════ -->
+  <section class="contact" id="contact" data-theme="dark">
+    <div class="contact__inner">
+      <div class="sec-head">
+        <span class="sec-head__idx mono">06</span>
+        <span class="sec-head__label mono">Contact</span>
+      </div>
+      <h2 class="contact__title" data-split="chars">Let's find<br>your farthest<br>point.</h2>
+      <a href="mailto:hello@apogee.studio" class="contact__mail" data-magnetic data-cursor="mail">
+        <span>hello@apogee.studio</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 L20 4 M20 4 H8 M20 4 V16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <div class="contact__cols">
+        <div>
+          <span class="mono dim">Tokyo</span>
+          <p class="mono"><button class="copy" data-copy="2-11-3 Meguro, Shibuya-ku, Tokyo 150-0021, Japan" data-copy-note="Tokyo address" data-cursor="copy">2-11-3 Meguro<br>Shibuya-ku, 150-0021</button></p>
+        </div>
+        <div>
+          <span class="mono dim">Berlin</span>
+          <p class="mono"><button class="copy" data-copy="Oranienstraße 185, 10999 Berlin, Germany" data-copy-note="Berlin address" data-cursor="copy">Oranienstraße 185<br>10999 Berlin</button></p>
+        </div>
+        <div>
+          <span class="mono dim">New business</span>
+          <p class="mono"><a href="mailto:hello@apogee.studio" data-cursor="mail">hello@apogee.studio</a><br><a href="tel:+81364270016" data-cursor="call">+81 3 6427 0016</a></p>
+        </div>
+        <div>
+          <span class="mono dim">Social</span>
+          <p class="mono"><button class="copy" data-copy="@apogee.studio" data-copy-note="Instagram handle" data-cursor="copy" data-scramble>Instagram</button><br><button class="copy" data-copy="are.na/apogee" data-copy-note="Are.na channel" data-cursor="copy" data-scramble>Are.na</button></p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <button class="footer__word" data-top data-cursor="top" aria-label="Back to top">APOGEE</button>
+      <div class="footer__base">
+        <span class="mono">© 2026 Apogee Collective K.K.</span>
+        <span class="mono">Built with GSAP</span>
+        <span class="mono">Type: Jost — a geometric sans after Futura</span>
+        <a href="#top" class="mono link-underline" data-cursor="up">Back to apogee ↑</a>
+      </div>
+    </footer>
+  </section>
+
+</main>
+</div>
+</div>
+
+<script src="vendor/gsap/gsap.min.js"></script>
+<script src="vendor/gsap/ScrollTrigger.min.js"></script>
+<script src="vendor/gsap/ScrollSmoother.min.js"></script>
+<script src="vendor/gsap/ScrollToPlugin.min.js"></script>
+<script src="vendor/gsap/SplitText.min.js"></script>
+<script src="vendor/gsap/DrawSVGPlugin.min.js"></script>
+<script src="vendor/gsap/MorphSVGPlugin.min.js"></script>
+<script src="vendor/gsap/MotionPathPlugin.min.js"></script>
+<script src="vendor/gsap/ScrambleTextPlugin.min.js"></script>
+<script src="vendor/gsap/Flip.min.js"></script>
+<script src="vendor/gsap/Observer.min.js"></script>
+<script src="vendor/gsap/Draggable.min.js"></script>
+<script src="vendor/gsap/InertiaPlugin.min.js"></script>
+<script src="vendor/gsap/CustomEase.min.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

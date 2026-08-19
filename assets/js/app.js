@@ -66,7 +66,11 @@ function buildSplits() {
       mask: mode === 'words' ? 'lines' : mode,
       autoSplit: true,
       linesClass: 'split-line',
+      wordsClass: 'split-word',
+      charsClass: 'split-char',
       onSplit(self) {
+        /* some splits are driven by a scrubbed timeline elsewhere */
+        if (el.hasAttribute('data-split-scrub')) return;
         /* reduced motion: split for nothing — leave the text exactly where it is,
            otherwise a paused from() would render its hidden start state and stay there */
         if (reduced) return;
@@ -165,13 +169,7 @@ function hero() {
   gsap.fromTo('.scroll-line', { drawSVG: '0% 0%' },
     { drawSVG: '0% 100%', duration: 1.4, repeat: -1, repeatDelay: 0.5, ease: 'power2.inOut' });
 
-  /* hero exit — type sinks, orbit drifts */
-  gsap.timeline({
-    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.8 }
-  })
-    .to('.hero__title', { yPercent: -26, opacity: 0.12, ease: 'none' }, 0)
-    .to('.hero__top, .hero__bottom', { opacity: 0, ease: 'none' }, 0)
-    .to('.hero__orbit', { scale: 1.3, yPercent: 12, ease: 'none' }, 0);
+  aperture();
 
   /* Observer normalises mouse + touch into one pointer parallax */
   if (!reduced && window.matchMedia('(pointer:fine)').matches) {
@@ -190,6 +188,110 @@ function hero() {
       }
     });
   }
+}
+
+
+/* ─────────────────────────────────────────────
+   04b — APERTURE
+   The hero pins and the page flies through the
+   counter of the O: a vermillion disc sized to
+   that counter and the wordmark share an origin
+   and a scale, so the letter stays wrapped
+   around the disc all the way off screen.
+   ───────────────────────────────────────────── */
+function aperture() {
+  const hero = q('.hero');
+  const title = q('.hero__title');
+  const line = q('.hero__title-line');
+  const disc = q('[data-aperture]');
+  const oChar = q('[data-hero-o]');
+  const geo = { scale: 30 };
+
+  /* Exact geometry of Jost 500 "O", read off the font outline with
+     opentype.js (same toolchain as scripts/make-brand-assets.mjs):
+     the counter is an ellipse 0.476 × 0.498 em — 4.6% taller than it is
+     wide — centred 0.401 em right of the pen origin and 0.350 em above the
+     baseline. The disc takes those exact proportions rather than being a
+     circle inscribed in them, or it leaves a sliver of ink top and bottom.
+     `over` then pushes it 6% past the counter: the disc is painted beneath
+     the wordmark, so the excess disappears under the O's stroke (which is
+     0.125 em thick), while sizing it dead-on leaves the two antialiased
+     edges meeting with a visible hairline of ground between them.
+     Measuring the span's border box instead would be wrong twice over: the
+     box is the line box, not the glyph, and letter-spacing shifts its
+     centre off the ink. */
+  const O = { cx: 0.401, cy: 0.350, w: 0.476, h: 0.498, over: 1.06 };
+
+  /* measured on every refresh — the O moves with every breakpoint */
+  const place = () => {
+    /* geometry has to be read with the wordmark at rest, or a refresh part
+       way through the pinned scrub would measure the scaled-up letter */
+    const scaleWas = gsap.getProperty(title, 'scale') || 1;
+    gsap.set(title, { scale: 1 });
+
+    const h = hero.getBoundingClientRect();
+    const box = oChar.getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(oChar).fontSize);
+
+    /* A zero-size inline-block sits its bottom edge exactly on the text
+       baseline. That is the one way to locate the baseline in the DOM
+       without trusting canvas metrics to agree with the layout engine. */
+    const probe = document.createElement('i');
+    probe.style.cssText = 'display:inline-block;width:0;height:0;overflow:hidden';
+    oChar.appendChild(probe);
+    const baseline = probe.getBoundingClientRect().top;
+    probe.remove();
+
+    /* discount any Draggable offset the wordmark is carrying */
+    const lx = gsap.getProperty(line, 'x') || 0;
+    const ly = gsap.getProperty(line, 'y') || 0;
+
+    const cx = box.left - h.left - lx + O.cx * fs;
+    const cy = baseline - h.top - ly - O.cy * fs;
+    const dw = O.w * O.over * fs;
+    const dh = O.h * O.over * fs;
+
+    /* geometry only — scale and opacity belong to the scrubbed timeline, or a
+       refresh mid-sequence would snap the disc back to its resting size */
+    gsap.set(disc, { width: dw, height: dh, x: cx - dw / 2, y: cy - dh / 2 });
+    gsap.set(title, { transformOrigin: `${cx - title.offsetLeft}px ${cy - title.offsetTop}px` });
+
+    const far = Math.max(
+      Math.hypot(cx, cy), Math.hypot(h.width - cx, cy),
+      Math.hypot(cx, h.height - cy), Math.hypot(h.width - cx, h.height - cy));
+    /* the narrow axis decides coverage — both must clear the far corner */
+    geo.scale = (far * 2.6) / Math.min(dw, dh);
+
+    gsap.set(title, { scale: scaleWas });
+    return geo.scale;
+  };
+  place();
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: hero,
+      start: 'top top',
+      end: '+=160%',
+      pin: true,
+      scrub: 0.9,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onRefresh: place
+    }
+  });
+
+  tl.to('.hero__top, .hero__bottom, .hero__rules', { opacity: 0, ease: 'none', duration: 0.22 }, 0)
+    .to('.hero__orbit', { scale: 2.6, opacity: 0, ease: 'power1.in', duration: 0.75 }, 0)
+    /* Disc and wordmark climb together: both start at scale 1 — the disc is
+       already sized to the counter — and share one curve, so the ring of the O
+       stays locked around the disc the whole way out. Starting the disc at 0
+       instead would make it lag the letter badly through the early frames. */
+    .fromTo(disc, { scale: 1, opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.06 }, 0.10)
+    .fromTo(disc, { scale: 1 }, { scale: () => geo.scale, ease: 'power2.in', duration: 0.82 }, 0.10)
+    .fromTo(title, { scale: 1 }, { scale: () => geo.scale, ease: 'power2.in', duration: 0.82 }, 0.10)
+    /* the climb finishes at 92% so the last stretch of the pin is solid
+       vermillion, handing the ticker an identical ground to continue on */
+    .to(title, { opacity: 0, ease: 'none', duration: 0.06 }, 0.9);
 }
 
 /* ─────────────────────────────────────────────
@@ -270,6 +372,7 @@ function navigation() {
      so pinned sections and pin-spacers can't desync it. */
   const bar = q('[data-progress]');
   const themed = qa('[data-theme]');
+  const dialEl = q('[data-dial]');
   const LINE = 48;
 
   ScrollTrigger.create({
@@ -279,7 +382,9 @@ function navigation() {
       for (let i = 0; i < themed.length; i++) {
         const r = themed[i].getBoundingClientRect();
         if (r.top <= LINE && r.bottom > LINE) {
-          nav.classList.toggle('is-paper', themed[i].dataset.theme === 'paper');
+          const paper = themed[i].dataset.theme === 'paper';
+          nav.classList.toggle('is-paper', paper);
+          dialEl?.classList.toggle('is-paper', paper);
           break;
         }
       }
@@ -354,7 +459,9 @@ function navigation() {
    ───────────────────────────────────────────── */
 function ticker() {
   const track = q('[data-marquee]');
+  const rev = q('[data-marquee-rev]');
   const loop = gsap.to(track, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
+  const loopRev = gsap.fromTo(rev, { xPercent: -50 }, { xPercent: 0, duration: 34, ease: 'none', repeat: -1 });
 
   const skewTo = gsap.quickTo('.ticker__set span', 'skewX', { duration: 0.7, ease: 'power3' });
   const scaleTo = gsap.quickTo('.ticker__set span', 'scaleY', { duration: 0.7, ease: 'power3' });
@@ -362,14 +469,16 @@ function ticker() {
   ScrollTrigger.create({
     onUpdate: self => {
       const v = self.getVelocity();
-      loop.timeScale(gsap.utils.clamp(0.4, 5, 1 + Math.abs(v) / 900));
+      const t = gsap.utils.clamp(0.4, 5, 1 + Math.abs(v) / 900);
+      loop.timeScale(t);
+      loopRev.timeScale(t);
       skewTo(gsap.utils.clamp(-9, 9, v / -190));
       scaleTo(gsap.utils.clamp(1, 1.14, 1 + Math.abs(v) / 12000));
     }
   });
   /* settle back when scrolling stops */
   ScrollTrigger.addEventListener('scrollEnd', () => {
-    gsap.to(loop, { timeScale: 1, duration: 1.2 });
+    gsap.to([loop, loopRev], { timeScale: 1, duration: 1.2 });
     skewTo(0); scaleTo(1);
   });
 }
@@ -378,6 +487,28 @@ function ticker() {
    08 — MANIFESTO
    ───────────────────────────────────────────── */
 function manifesto() {
+  /* ── the quote lights up one word at a time while the stage is pinned ── */
+  if (!reduced) {
+    const stage = q('[data-manifesto-stage]');
+    const words = qa('.manifesto__quote .split-word');
+
+    gsap.set(words, { opacity: 0.13 });
+    gsap.to(words, {
+      opacity: 1,
+      ease: 'none',
+      stagger: { each: 1, from: 'start' },
+      scrollTrigger: {
+        trigger: stage,
+        start: 'top top',
+        end: '+=130%',
+        pin: true,
+        scrub: 0.55,
+        anticipatePin: 1,
+        invalidateOnRefresh: true
+      }
+    });
+  }
+
   /* the word "orbit" never settles */
   const orbit = q('[data-scramble-loop]');
   gsap.to(orbit, {
@@ -416,10 +547,41 @@ function work() {
     }
   });
 
-  qa('.proj', track).forEach(proj => {
+  /* the head slides against the travel — cheap depth, all scrub */
+  gsap.to('.work__head', {
+    x: () => -distance() * 0.06, ease: 'none',
+    scrollTrigger: {
+      trigger: section, start: 'top top', end: () => '+=' + distance(),
+      scrub: 0.6, invalidateOnRefresh: true
+    }
+  });
+
+  const indexEl = q('[data-work-index]');
+  const setIndex = n => {
+    const t = String(n).padStart(2, '0');
+    if (indexEl.textContent === t) return;
+    gsap.to(indexEl, {
+      duration: 0.4, ease: 'none',
+      scrambleText: { text: t, chars: '0123456789', speed: 1 }
+    });
+  };
+
+  qa('.proj', track).forEach((proj, i) => {
     const art = q('.proj__art', proj);
     const info = q('.proj__info', proj);
     const common = { trigger: proj, containerAnimation: scrollTween };
+
+    /* which card owns the frame right now */
+    ScrollTrigger.create({
+      ...common, start: 'left 62%', end: 'right 38%',
+      onToggle: self => { if (self.isActive) setIndex(i + 1); }
+    });
+
+    /* a slow drift through the frame: rise, level, fall */
+    gsap.fromTo(proj, { y: 28, rotate: 1.1 }, {
+      y: -28, rotate: -1.1, ease: 'none',
+      scrollTrigger: { ...common, start: 'left right', end: 'right left', scrub: true }
+    });
 
     /* inner parallax inside each frame — scale gives the shift its margin */
     gsap.set(art, { scale: 1.1 });
@@ -567,31 +729,75 @@ function capabilities() {
    11 — STATS + PROCESS
    ───────────────────────────────────────────── */
 function statsAndProcess() {
+  /* ── counters are scrubbed: the numbers climb as you travel the section ── */
+  qa('[data-stat]').forEach(stat => {
+    const num = q('.stat__num', stat);
+    const obj = { v: 0 };
+    gsap.to(obj, {
+      v: +num.dataset.count, ease: 'none', snap: { v: 1 },
+      onUpdate: () => num.textContent = Math.round(obj.v),
+      scrollTrigger: {
+        trigger: '.stats__grid', start: 'top 88%', end: 'bottom 62%', scrub: 0.4
+      }
+    });
+  });
+
   ScrollTrigger.batch('[data-stat]', {
-    start: 'top 88%',
-    once: true,
-    onEnter: batch => {
-      gsap.from(batch, { yPercent: 40, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'apogee' });
-      batch.forEach(stat => {
-        const num = q('.stat__num', stat);
-        const target = +num.dataset.count;
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: target, duration: 2.2, ease: 'power2.out', snap: { v: 1 },
-          onUpdate: () => num.textContent = Math.round(obj.v)
-        });
-      });
+    start: 'top 92%', once: true,
+    onEnter: batch => gsap.from(batch, {
+      yPercent: 40, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'apogee'
+    })
+  });
+
+  processStack();
+}
+
+/* ─────────────────────────────────────────────
+   11b — PROCESS STACK
+   Four full-bleed panels deal themselves over
+   one another while the section is pinned, with
+   the scroll snapping to each in turn.
+   ───────────────────────────────────────────── */
+function processStack() {
+  const panels = qa('[data-panel]');
+  const fill = q('[data-process-fill]');
+  if (!panels.length) return;
+
+  if (reduced) {
+    gsap.set(panels, { position: 'relative', yPercent: 0 });
+    gsap.set('.process__stack', { height: 'auto' });
+    gsap.set(fill, { scaleX: 1 });
+    return;
+  }
+
+  const last = panels.length - 1;
+  gsap.set(panels, { yPercent: i => (i === 0 ? 0 : 100), zIndex: i => i + 1 });
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '.process__stack',
+      start: 'top top',
+      end: () => '+=' + last * 100 + '%',
+      pin: true,
+      scrub: 0.7,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      snap: {
+        snapTo: 1 / last,
+        duration: { min: 0.15, max: 0.4 },
+        delay: 0.08,
+        ease: 'power2.inOut'
+      },
+      onUpdate: self => gsap.set(fill, { scaleX: self.progress })
     }
   });
 
-  gsap.fromTo('.process__line', { drawSVG: '0% 0%' }, {
-    drawSVG: '0% 100%', ease: 'none',
-    scrollTrigger: { trigger: '.process', start: 'top 75%', end: 'bottom 70%', scrub: 0.7 }
-  });
-
-  qa('[data-pstep]').forEach((step, i) => {
-    gsap.timeline({ scrollTrigger: { trigger: '.process__steps', start: 'top 85%', once: true } })
-      .riseIn(step.children, { y: 30, stagger: 0.06 }, i * 0.12);
+  panels.forEach((panel, i) => {
+    if (!i) return;
+    /* the outgoing card settles back into the deck as the next one lands */
+    tl.to(panels[i - 1], { yPercent: -8, scale: 0.94, ease: 'none' }, i - 1)
+      .to(q('.panel__inner', panels[i - 1]), { opacity: 0.22, ease: 'none' }, i - 1)
+      .fromTo(panel, { yPercent: 100 }, { yPercent: 0, ease: 'none' }, i - 1);
   });
 }
 
@@ -750,10 +956,11 @@ function contact() {
 
   /* ScrollSmoother parallax effects — depth without a single scroll listener */
   if (smoother) {
+    /* only on elements outside a pin — ScrollSmoother effects and
+       ScrollTrigger pinning both own the transform and will fight */
     smoother.effects('.footer__word', { speed: 0.8 });
-    smoother.effects('.manifesto__quote', { speed: 0.94 });
     smoother.effects('.stats__grid', { speed: 0.96 });
-    smoother.effects('.hero__coords', { speed: 1.12 });
+    smoother.effects('.collective__head', { speed: 0.95 });
   }
 
   gsap.from('.footer__word', {
@@ -1029,6 +1236,85 @@ function affordances() {
   });
 }
 
+
+/* ─────────────────────────────────────────────
+   18 — SCROLL DIAL
+   Page progress as an orbit: the arc draws, the
+   satellite rides a MotionPath, and the readout
+   counts — all three scrubbed off one trigger.
+   ───────────────────────────────────────────── */
+function dial() {
+  const el = q('[data-dial]');
+  if (!el || reduced) return;
+
+  const arc = q('.dial__arc');
+  const num = q('[data-dial-num]');
+  const CIRCUMFERENCE = 2 * Math.PI * 37;
+
+  /* a paused tween whose progress we drive by hand */
+  const ride = gsap.to('.dial__sat', {
+    motionPath: { path: '#dialPath', align: '#dialPath', alignOrigin: [0.5, 0.5] },
+    ease: 'none', paused: true
+  });
+  gsap.set(arc, { strokeDasharray: CIRCUMFERENCE, strokeDashoffset: CIRCUMFERENCE });
+
+  ScrollTrigger.create({
+    start: 0, end: 'max',
+    onUpdate: self => {
+      const p = self.progress;
+      ride.progress(p);
+      gsap.set(arc, { strokeDashoffset: CIRCUMFERENCE * (1 - p) });
+      num.textContent = String(Math.round(p * 100)).padStart(2, '0');
+    }
+  });
+
+  gsap.to(el, { opacity: 1, duration: 0.8, delay: reduced ? 0 : 4.2, ease: 'apogee' });
+}
+
+
+/* ─────────────────────────────────────────────
+   19 — SCROLL CRAFT
+   The cross-cutting kinetics: display type leans
+   into the scroll, section numerals roll in, and
+   the contact headline assembles on scrub.
+   ───────────────────────────────────────────── */
+function scrollCraft() {
+  if (reduced) return;
+
+  /* every big face leans with the scroll and settles when it stops */
+  const leaning = qa('.panel__title, .cap__name, .contact__title, .work__end h3, .proj h3, .tenet h3');
+  if (leaning.length) {
+    const lean = gsap.quickTo(leaning, 'skewY', { duration: 0.65, ease: 'power3' });
+    ScrollTrigger.create({
+      onUpdate: self => lean(gsap.utils.clamp(-5, 5, self.getVelocity() / -460))
+    });
+    ScrollTrigger.addEventListener('scrollEnd', () => lean(0));
+  }
+
+  /* the technical numerals roll into place like a counter */
+  qa('.sec-head__idx').forEach(idx => {
+    const text = idx.textContent;
+    gsap.to(idx, {
+      duration: 0.8, ease: 'none',
+      scrambleText: { text, chars: '0123456789', speed: 0.8 },
+      scrollTrigger: { trigger: idx.closest('.sec-head'), start: 'top 92%', once: true }
+    });
+  });
+
+  /* the contact headline assembles character by character, scrubbed */
+  const chars = qa('.contact__title .split-char');
+  if (chars.length) {
+    gsap.from(chars, {
+      yPercent: 110, opacity: 0, ease: 'none', stagger: 0.4,
+      scrollTrigger: {
+        trigger: '.contact__title',
+        start: 'top 95%', end: 'top 30%',
+        scrub: 0.6, invalidateOnRefresh: true
+      }
+    });
+  }
+}
+
 /* ─────────────────────────────────────────────
    BOOT
    ───────────────────────────────────────────── */
@@ -1047,6 +1333,8 @@ document.fonts.ready.then(() => {
   caseStudies();
   copyables();
   affordances();
+  dial();
+  scrollCraft();
 
   ScrollTrigger.refresh();
 

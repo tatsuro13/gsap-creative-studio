@@ -83,18 +83,34 @@ npm run brand
 
 キーボード操作にも対応しています。すべてボタン要素で `Tab` 移動でき、`:focus-visible` にはアクセントカラーのアウトライン、アコーディオンは `aria-expanded`、オーバーレイは `role="dialog"` + `aria-modal` + Esc で閉じる + フォーカス復帰。
 
+## スクロール芸（set-piece）
+
+ページ全体で **5つの pin** と 53個の ScrollTrigger が走ります。
+
+| # | セクション | 仕掛け |
+|---|---|---|
+| 01 | Hero | **Oの中を潜り抜ける**。ヒーローがpinされ、Oのカウンター（内側の空白）を埋める朱色のディスクとワードマークが、**同じ原点・同じ倍率**で拡大。Oのリングがディスクを包んだまま画面外へ抜け、最後は朱一色になってティッカーへ地続きで渡る。カウンターは正円ではなく **0.476em × 0.498em の楕円**（opentype.js でアウトラインを実測）で、ディスクも同じ比率。ベースラインはサイズ0のinline-blockを一時挿入して実測している |
+| 02 | Ticker | 上下2行が逆方向に流れ、スクロール速度で `timeScale` とスキューが変わる |
+| 03 | Manifesto | ステージをpinし、引用を**1語ずつ点灯**させながら読ませる（24語のstagger scrub） |
+| 04 | Work | 横スクロールpin。カードは通過中に上下ドリフト＋微回転、見出しは逆方向に流れ、右上のインデックスが ScrambleText で更新 |
+| 05 | Capabilities | pinされたステージ上で図形が MorphSVG で切り替わる |
+| 06 | Stats | カウンターが**スクロールに追従**して increments（一発再生ではない） |
+| 07 | Process | **4枚のパネルが重なって積み上がる**。前のカードは奥へ引いて減光、スクロールは各パネルにスナップ |
+| 08 | Contact | 巨大見出しが1文字ずつ scrub で組み上がる |
+| — | 全域 | 大きな書体がスクロール速度に合わせて傾き、止まると戻る。セクション番号は ScrambleText でロールイン。左下の**オービットダイヤル**は MotionPath 上の衛星＋描画される弧＋パーセント表示を1つのトリガーで駆動 |
+
 ## GSAP の使いどころ
 
 | 機能 | 使用箇所 |
 |---|---|
 | `CustomEase` | ブランド固有のイージング3種（`apogee` / `curtain` / `snapBack`）を定義し全体の基準に |
 | `gsap.registerEffect` | `riseIn` を登録し、立ち上がり系リビールを一意に統一 |
-| `ScrollSmoother` | 慣性スクロール + `effects()` による視差（フッターのワードマーク、マニフェスト、統計） |
+| `ScrollSmoother` | 慣性スクロール + `effects()` による視差。pin されていない要素にのみ適用（両者は transform を奪い合うため） |
 | `SplitText` | `autoSplit` + `mask` で行/語/文字を分割。リサイズ・フォント差し替えで自動再分割 |
-| `ScrollTrigger` | 74インスタンス。pin、scrub、`batch`、`containerAnimation` |
+| `ScrollTrigger` | 53インスタンス / 5 pin。scrub、`snap`、`batch`、`containerAnimation`、`invalidateOnRefresh` |
 | `containerAnimation` | 横スクロール中の作品カードに、横位置基準のトリガーを設定 |
-| `MotionPathPlugin` | ヒーローの軌道パス上を周回する衛星2基 |
-| `DrawSVGPlugin` | 軌道リングの描画、プロセスのライン（scrub）、スクロール誘導線のループ |
+| `MotionPathPlugin` | ヒーローの軌道を周回する衛星2基と、スクロール進捗を刻むダイヤルの衛星（後者は `paused` tween の `progress()` を手で駆動） |
+| `DrawSVGPlugin` | 軌道リングの描画、スクロール誘導線のループ |
 | `MorphSVGPlugin` | Capabilities の項目切替に合わせて 円 ⇄ 正方形 ⇄ 三角 ⇄ 十字 ⇄ 菱形 をモーフ |
 | `ScrambleTextPlugin` | ナビのホバー、"orbit" の常時揺らぎ、ステータス行の巡回、インデックス番号 |
 | `Flip` | Collective の Grid ⇄ Index 表示切替（レイアウト差分を補間）。ケーススタディの飛行は pin されたコンテナ内が相手なので Flip を使わず矩形計算で実装 |
@@ -104,12 +120,12 @@ npm run brand
 | `ScrollToPlugin` | アンカーリンクを ScrollSmoother 経由で移動 |
 | `gsap.matchMedia` | デスクトップのみ pin を生成し、リサイズ時に破棄 |
 | `getVelocity()` | ティッカーの `timeScale` / skew / scaleY をスクロール速度で駆動 |
-| `snap` | 統計カウンタとプリローダーの整数スナップ |
+| `snap` | プロセスのパネル送り、統計カウンタとプリローダーの整数スナップ |
 | `gsap.ticker` | ベルリン現地時刻の更新を rAF に相乗り |
 
 ## アクセシビリティ / 配慮
 
-- `prefers-reduced-motion: reduce` で ScrollSmoother とイントロを無効化し、全要素を最終状態で表示
+- `prefers-reduced-motion: reduce` で ScrollSmoother・イントロ・アパーチャー・語の点灯・パネル積層を無効化。積層パネルは通常フローに戻して4枚とも読める状態にする
 - 装飾SVG・カーソル・グレインは `aria-hidden`
 - `SplitText` の分割部は `aria-label` に原文が保持される
 - カスタムカーソルは `pointer: fine` のみ、560px 以下では無効。OS標準のポインタに戻したい場合は [assets/js/app.js](assets/js/app.js) の `cursor()` 冒頭で `return` するだけでよく、`body.has-cursor` が付かないため `cursor: none` も適用されません
@@ -120,3 +136,4 @@ npm run brand
 
 - Chrome DevTools のように rAF がスロットルされる環境（非アクティブタブ等）では GSAP の `lagSmoothing` により進行が遅く見えます。実利用では問題ありません。
 - 作品画像はすべてインラインSVGの抽象コンポジション（外部画像アセットなし）。
+- Process のスナップが強く感じる場合は [assets/js/app.js](assets/js/app.js) の `processStack()` から `snap:` ブロックを削れば自由スクロールに戻ります。

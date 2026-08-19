@@ -169,6 +169,18 @@
   </div>
 </div>
 
+<!-- ══════════ SCROLL DIAL ══════════ -->
+<div class="dial" data-dial aria-hidden="true">
+  <svg viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="37" fill="none" stroke="currentColor" stroke-width="1" opacity=".28"/>
+    <path id="dialPath" d="M50,13 A37,37 0 1,1 49.9,13" fill="none" stroke="none"/>
+    <circle class="dial__arc" cx="50" cy="50" r="37" fill="none" stroke="currentColor" stroke-width="1.5"
+            transform="rotate(-90 50 50)"/>
+    <g class="dial__sat"><circle r="4.5" fill="currentColor"/></g>
+  </svg>
+  <span class="dial__num mono" data-dial-num>00</span>
+</div>
+
 <div id="smooth-wrapper">
 <div id="smooth-content">
 <main id="top">
@@ -194,8 +206,11 @@
     </div>
 
     <h1 class="hero__title" data-cursor="drag">
-      <span class="hero__title-line"><span data-hero-char>A</span><span data-hero-char>P</span><span data-hero-char>O</span><span data-hero-char>G</span><span data-hero-char>E</span><span data-hero-char>E</span></span>
+      <span class="hero__title-line"><span data-hero-char>A</span><span data-hero-char>P</span><span data-hero-char data-hero-o>O</span><span data-hero-char>G</span><span data-hero-char>E</span><span data-hero-char>E</span></span>
     </h1>
+
+    <!-- grows out of the counter of the O and swallows the viewport -->
+    <div class="aperture" data-aperture aria-hidden="true"></div>
 
     <div class="hero__bottom">
       <div class="hero__statement">
@@ -223,6 +238,14 @@
         <span>Brand Strategy</span><i>✳</i><span>Identity Systems</span><i>✳</i><span>Motion &amp; Film</span><i>✳</i><span>Digital Product</span><i>✳</i><span>Type Design</span><i>✳</i><span>Sound</span><i>✳</i>
       </div>
     </div>
+    <div class="ticker__track ticker__track--rev" data-marquee-rev>
+      <div class="ticker__set">
+        <span>Positioning</span><i>✳</i><span>Naming</span><i>✳</i><span>Wordmarks</span><i>✳</i><span>Variable Fonts</span><i>✳</i><span>Art Direction</span><i>✳</i><span>Design Systems</span><i>✳</i>
+      </div>
+      <div class="ticker__set">
+        <span>Positioning</span><i>✳</i><span>Naming</span><i>✳</i><span>Wordmarks</span><i>✳</i><span>Variable Fonts</span><i>✳</i><span>Art Direction</span><i>✳</i><span>Design Systems</span><i>✳</i>
+      </div>
+    </div>
   </section>
 
   <!-- ══════════ MANIFESTO ══════════ -->
@@ -232,9 +255,11 @@
       <span class="sec-head__label mono" data-split="chars">Manifesto</span>
     </div>
 
+    <div class="manifesto__stage" data-manifesto-stage>
     <blockquote class="manifesto__quote">
-      <p data-split="words">Most brands stand still. We build the ones that <em data-scramble-loop>orbit</em> — systems with velocity, engineered to be recognised from a distance and felt up close.</p>
+      <p data-split="words" data-split-scrub>Most brands stand still. We build the ones that <em data-scramble-loop>orbit</em> — systems with velocity, engineered to be recognised from a distance and felt up close.</p>
     </blockquote>
+    </div>
 
     <div class="tenets">
       <article class="tenet" data-tenet>
@@ -262,7 +287,7 @@
         <span class="sec-head__idx mono">02</span>
         <span class="sec-head__label mono">Selected Work</span>
       </div>
-      <span class="mono dim work__hint">DRAG / SCROLL →</span>
+      <span class="work__count mono"><em data-work-index>01</em><i>/</i>05</span>
     </div>
 
     <div class="work__viewport">
@@ -546,23 +571,74 @@
       </div>
     </div>
 
-    <!-- process -->
-    <div class="process">
+  </section>
+
+
+  <!-- ══════════ PROCESS — panels that stack while pinned ══════════ -->
+  <section class="process" id="process" data-theme="dark">
+    <div class="process__head">
       <div class="sec-head">
         <span class="sec-head__idx mono">04</span>
         <span class="sec-head__label mono">How we work</span>
       </div>
-      <div class="process__rail">
-        <svg class="process__svg" viewBox="0 0 1200 4" preserveAspectRatio="none" aria-hidden="true">
-          <path class="process__line" d="M0 2 H1200" stroke="currentColor" stroke-width="2"/>
-        </svg>
-        <div class="process__steps">
-          <div class="pstep" data-pstep><span class="mono">01</span><h4>Signal</h4><p>Two weeks of listening. Interviews, audits, category teardown.</p></div>
-          <div class="pstep" data-pstep><span class="mono">02</span><h4>Structure</h4><p>The argument, the architecture, the territory. Decisions on paper.</p></div>
-          <div class="pstep" data-pstep><span class="mono">03</span><h4>Craft</h4><p>Design, type, motion, build. Weekly, in the open, no big reveals.</p></div>
-          <div class="pstep" data-pstep><span class="mono">04</span><h4>Orbit</h4><p>Rollout, training, and a system your team can run without us.</p></div>
-        </div>
+      <div class="process__rail" aria-hidden="true">
+        <span class="process__rail-fill" data-process-fill></span>
       </div>
+    </div>
+
+    <div class="process__stack" data-stack>
+      <article class="panel panel--ink" data-panel>
+        <div class="panel__inner">
+          <div class="panel__top">
+            <span class="panel__idx mono">01 / 04</span>
+            <span class="panel__of mono">How we work</span>
+          </div>
+          <h3 class="panel__title">Signal</h3>
+          <p class="panel__lede">Two weeks of listening before a single mark is drawn.</p>
+          <p class="panel__text">Interviews with the people who actually sell the thing, an audit of everything you have already shipped, and a teardown of the category so we know exactly what has been worn out.</p>
+          <ul class="panel__list mono"><li>Stakeholder interviews</li><li>Brand & comms audit</li><li>Category teardown</li><li>Written point of view</li></ul>
+        </div>
+        <span class="panel__ghost mono" aria-hidden="true">01</span>
+      </article>
+      <article class="panel panel--ink2" data-panel>
+        <div class="panel__inner">
+          <div class="panel__top">
+            <span class="panel__idx mono">02 / 04</span>
+            <span class="panel__of mono">How we work</span>
+          </div>
+          <h3 class="panel__title">Structure</h3>
+          <p class="panel__lede">The argument, the architecture, the territory.</p>
+          <p class="panel__text">Decisions get written down in plain language and argued about in the room. Nothing moves to design until the sentence underneath it survives being read aloud.</p>
+          <ul class="panel__list mono"><li>Positioning</li><li>Naming & architecture</li><li>Messaging</li><li>Territory sketches</li></ul>
+        </div>
+        <span class="panel__ghost mono" aria-hidden="true">02</span>
+      </article>
+      <article class="panel panel--ink3" data-panel>
+        <div class="panel__inner">
+          <div class="panel__top">
+            <span class="panel__idx mono">03 / 04</span>
+            <span class="panel__of mono">How we work</span>
+          </div>
+          <h3 class="panel__title">Craft</h3>
+          <p class="panel__lede">Design, type, motion and build — weekly, in the open.</p>
+          <p class="panel__text">No big reveals. You see the work every Wednesday, half-finished, with the reasoning attached. Engineers are in the room from the first week so nothing gets designed that cannot ship.</p>
+          <ul class="panel__list mono"><li>Identity system</li><li>Motion principles</li><li>Design system</li><li>Front-end build</li></ul>
+        </div>
+        <span class="panel__ghost mono" aria-hidden="true">03</span>
+      </article>
+      <article class="panel panel--accent" data-panel>
+        <div class="panel__inner">
+          <div class="panel__top">
+            <span class="panel__idx mono">04 / 04</span>
+            <span class="panel__of mono">How we work</span>
+          </div>
+          <h3 class="panel__title">Orbit</h3>
+          <p class="panel__lede">Rollout, training, and a system your team can run without us.</p>
+          <p class="panel__text">The engagement ends when your team stops asking us permission. Living documentation, a tokenised system, and two sessions to hand over the keys.</p>
+          <ul class="panel__list mono"><li>Rollout & launch</li><li>Team training</li><li>Living documentation</li><li>Ongoing licence</li></ul>
+        </div>
+        <span class="panel__ghost mono" aria-hidden="true">04</span>
+      </article>
     </div>
   </section>
 
@@ -713,7 +789,7 @@
         <span class="sec-head__idx mono">06</span>
         <span class="sec-head__label mono">Contact</span>
       </div>
-      <h2 class="contact__title" data-split="chars">Let's find<br>your farthest<br>point.</h2>
+      <h2 class="contact__title" data-split="chars" data-split-scrub>Let's find<br>your farthest<br>point.</h2>
       <a href="mailto:hello@apogee.studio" class="contact__mail" data-magnetic data-cursor="mail">
         <span>hello@apogee.studio</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 L20 4 M20 4 H8 M20 4 V16" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>

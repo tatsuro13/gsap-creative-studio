@@ -1,139 +1,139 @@
 # APOGEE — Creative Collective
 
-架空のクリエイティブ集団「**APOGEE**（軌道の最遠点）」のブランディングサイト。
-アニメーションはすべて **GSAP 3.15** で実装（CSSトランジションは hover の下線など最小限のみ）。
+A branding site for **APOGEE**, a fictional creative collective named after the farthest point of an orbit.
+Every animation is authored with **GSAP 3.15** — CSS transitions are reserved for a handful of hover underlines.
 
-- サイト言語: 英語
-- 書体: **Jost** — Futura の系譜にある幾何学サンセリフ（Futura は Apollo 11 月面プレートの書体。"最遠点" というブランド概念に接続）
-- ビルド不要 / CDN不要 / オフライン動作（GSAP と woff2 は `vendor/` `assets/fonts/` に同梱）
+- Site language: English
+- Typeface: **Jost** — a geometric sans in the Futura lineage (Futura is the face on the Apollo 11 lunar plaque, which is where the "farthest point" idea comes from)
+- No build step, no CDN, works offline — GSAP and the woff2 files are vendored into `vendor/` and `assets/fonts/`
 
-## 起動
+## Running it
 
 ```bash
 npm run dev
 ```
 
-http://localhost:4173 が開きます。静的ファイルのみなので任意のサーバーでも動作します。
+Opens http://localhost:4173. It is a static site, so any server will do.
 
-GSAP や Jost を更新した場合は `node_modules` から再コピー：
+After bumping GSAP or Jost, re-copy them out of `node_modules`:
 
 ```bash
 npm run sync:vendor
 ```
 
-## 構成
+## Layout
 
 ```
-index.html                     全セクションのマークアップ（作品ビジュアルはインラインSVG）
-assets/css/style.css           デザイントークン、タイポグラフィ、レイアウト
-assets/js/app.js               モーションシステム（章立てコメントあり）
-assets/fonts/                  Jost woff2（300–700 + italic）
-vendor/gsap/                   GSAP コア + プラグイン14ファイル
-favicon.svg / favicon.ico      ファビコン（円形マーク）
-apple-touch-icon.png           iOS ホーム画面用 180×180
-og.png                         OGカード 1200×630
-site.webmanifest               PWAマニフェスト
-assets/brand/                  生成元SVGと各サイズPNG
-scripts/make-brand-assets.mjs  ファビコン・OG画像の生成
-scripts/sync-vendor.mjs        node_modules → vendor/ の再同期
+index.html                     All section markup (project artwork is inline SVG)
+assets/css/style.css           Design tokens, typography, layout
+assets/js/app.js               The motion system, in numbered chapters
+assets/fonts/                  Jost woff2 (300–700 + italic)
+vendor/gsap/                   GSAP core + 13 plugins
+favicon.svg / favicon.ico      Favicon (circular mark)
+apple-touch-icon.png           180×180 for the iOS home screen
+og.png                         Open Graph card, 1200×630
+site.webmanifest               PWA manifest
+assets/brand/                  Source SVGs and the PNGs at each size
+scripts/make-brand-assets.mjs  Generates the favicons and the OG card
+scripts/sync-vendor.mjs        Re-syncs node_modules → vendor/
 ```
 
-## ブランドアセット / OG
+## Brand assets and Open Graph
 
 ```bash
 npm run brand
 ```
 
-`favicon.svg` `favicon.ico`(16/32/48) `apple-touch-icon.png` `og.png` `icon-192/512.png` を再生成します。合計約55KB。
+Regenerates `favicon.svg`, `favicon.ico` (16/32/48), `apple-touch-icon.png`, `og.png` and `icon-192/512.png` — about 55 KB in total.
 
-生成物は**塗りパスのみのSVG**を経由します。この環境で唯一使えるラスタライザ（ImageMagick内蔵のSVGレンダラ）はストロークを黙って落とし、`@font-face` も解決できないため、ワードマークは opentype.js で Jost の実アウトラインに変換し、ヘアラインは細い矩形で描いています。副作用としてSVG自体もフォント不要で可搬になります。
+Everything is emitted as **SVG made of filled shapes only**. The one rasteriser available on this machine (ImageMagick's built-in SVG renderer) silently drops stroked paths and cannot resolve `@font-face`, so the wordmark is converted to real Jost outlines with opentype.js and the hairlines are drawn as thin rectangles. A useful side effect: the SVGs render identically anywhere, with or without the font installed.
 
-`index.html` の `<head>` には canonical / OG（12項目）/ Twitterカード（5項目）/ アイコン4種 / manifest / theme-color / Organization の JSON-LD が入っています。
+The `<head>` of `index.html` carries canonical, Open Graph (12 tags), a Twitter card (5 tags), four icon declarations, the manifest, `theme-color`, and an Organization JSON-LD block.
 
-> **デプロイ前に必須**: `og:image` と `og:url` はクローラが絶対URLを要求するため、`https://apogee.studio` を実際のオリジンに置き換えてください（`<head>` にコメントで明記済み）。
+> **Required before deploying**: crawlers demand absolute URLs, so replace `https://apogee.studio` in `og:image` and `og:url` with the real origin. There is a comment marking the spot in `<head>`.
 
-## アートディレクション
+## Art direction
 
-スイス・インターナショナル様式 × 宇宙開発の技術ドキュメント。
+Swiss International style crossed with space-programme technical documentation.
 
 | | |
 |---|---|
 | ink | `#0E0E10` |
-| paper | `#EDE7DB`（暖色の紙） |
-| accent | `#FF3B0F`（朱） |
+| paper | `#EDE7DB` (warm off-white) |
+| accent | `#FF3B0F` (vermillion) |
 | secondary | `#1F3BFF` |
 
-大判の幾何学タイポ、ヘアラインの罫線とカラムグリッド、インデックス番号、等幅の技術ラベル、粒子ノイズ。セクションごとに ink / paper を反転させ、ナビの文字色は**実際にナビ直下にあるセクション**を毎フレーム測って追従させています（pin やピンスペーサーがあっても破綻しないため）。
+Oversized geometric type, hairline rules and column grids, index numbering, monospaced technical labels, and a grain overlay. Sections alternate between ink and paper grounds, and the nav colour follows **whichever section is actually underneath it**, measured every frame — that way pins and pin-spacers cannot desync it.
 
-## クリックできる箇所は全部なにかする
+## Everything clickable does something
 
-行き止まりのリンクや「押せそうなのに反応しない要素」はゼロにしてあります。カーソルに出るラベルと実際の挙動は必ず一致します。
+There are no dead links and nothing that looks pressable but isn't. The label shown by the cursor always matches what actually happens.
 
-| 対象 | クリックすると |
+| Target | On click |
 |---|---|
-| ヒーローの `APOGEE` | 本当にドラッグできる（Draggable + Inertia、離すと elastic で戻る） |
-| 作品カードのビジュアル ×5 | ケーススタディのオーバーレイが開く。アートワークがカードから飛び出して定位置に着地（矩形差分を自前で計算してtween）。Esc / 背景 / ✕ で閉じるとカードへ戻る |
-| Capabilities の各行 ×5 | アコーディオンが開き、期間・担当・成果物を表示。同時に pinされたステージの図形がその項目にモーフ |
-| メンバーのポートレート ×8 | 3Dフリップして本人のノートが出る（開くのは常に1枚だけ） |
-| 受賞歴のピル ×9 | ScrambleText で正式な受賞名に変化し、3.4秒後に戻る。ストリップ自体は慣性ドラッグ可 |
-| 住所・SNSハンドル | クリップボードにコピー＋トースト通知（コピー不可の環境では値をトーストに表示） |
-| メール / 電話番号 | `mailto:` / `tel:` |
-| フッターの巨大な `APOGEE` | ページ最上部へスクロール |
-| ナビ / メニュー / スクロール誘導 / CTA | ScrollSmoother 経由でセクションへ移動 |
+| The hero `APOGEE` | Genuinely draggable (Draggable + Inertia, springs back on release) |
+| Project artwork ×5 | Opens the case-study overlay. The artwork flies out of the card and lands in place (rect deltas computed by hand and tweened). Esc, the backdrop or ✕ sends it back to the card |
+| Capability rows ×5 | An accordion opens with duration, lead and deliverables. The shape on the pinned stage morphs to that item at the same time |
+| Member portraits ×8 | Flip in 3D to reveal that person's notes (only ever one open at a time) |
+| Recognition pills ×9 | ScrambleText swaps in the full citation, then reverts after 3.4 s. The strip itself has inertia dragging |
+| Addresses and social handles | Copied to the clipboard with a toast (where the clipboard is blocked, the toast shows the value instead) |
+| Email / phone | `mailto:` / `tel:` |
+| The giant footer `APOGEE` | Scrolls back to the top |
+| Nav / menu / scroll cue / CTAs | Move to the section through ScrollSmoother |
 
-キーボード操作にも対応しています。すべてボタン要素で `Tab` 移動でき、`:focus-visible` にはアクセントカラーのアウトライン、アコーディオンは `aria-expanded`、オーバーレイは `role="dialog"` + `aria-modal` + Esc で閉じる + フォーカス復帰。
+Keyboard support throughout: everything is a real button and reachable with `Tab`, `:focus-visible` draws an accent outline, accordions expose `aria-expanded`, and the overlay is a `role="dialog"` with `aria-modal`, Esc to close and focus restored on exit.
 
-## スクロール芸（set-piece）
+## Scroll set-pieces
 
-ページ全体で **5つの pin** と 53個の ScrollTrigger が走ります。
+**Five pins** and 53 ScrollTriggers across the page.
 
-| # | セクション | 仕掛け |
+| # | Section | What happens |
 |---|---|---|
-| 01 | Hero | **Oの中を潜り抜ける**。ヒーローがpinされ、Oのカウンター（内側の空白）を埋める朱色のディスクとワードマークが、**同じ原点・同じ倍率**で拡大。Oのリングがディスクを包んだまま画面外へ抜け、最後は朱一色になってティッカーへ地続きで渡る。カウンターは正円ではなく **0.476em × 0.498em の楕円**（opentype.js でアウトラインを実測）で、ディスクも同じ比率。ベースラインはサイズ0のinline-blockを一時挿入して実測している |
-| 02 | Ticker | 上下2行が逆方向に流れ、スクロール速度で `timeScale` とスキューが変わる |
-| 03 | Manifesto | ステージをpinし、引用を**1語ずつ点灯**させながら読ませる（24語のstagger scrub） |
-| 04 | Work | 横スクロールpin。カードは通過中に上下ドリフト＋微回転、見出しは逆方向に流れ、右上のインデックスが ScrambleText で更新 |
-| 05 | Capabilities | pinされたステージ上で図形が MorphSVG で切り替わる |
-| 06 | Stats | カウンターが**スクロールに追従**して increments（一発再生ではない） |
-| 07 | Process | **4枚のパネルが重なって積み上がる**。前のカードは奥へ引いて減光、スクロールは各パネルにスナップ |
-| 08 | Contact | 巨大見出しが1文字ずつ scrub で組み上がる |
-| — | 全域 | 大きな書体がスクロール速度に合わせて傾き、止まると戻る。セクション番号は ScrambleText でロールイン。左下の**オービットダイヤル**は MotionPath 上の衛星＋描画される弧＋パーセント表示を1つのトリガーで駆動 |
+| 01 | Hero | **Flying through the O.** The hero pins while a vermillion disc filling the counter of the O and the wordmark itself scale up from **the same origin at the same rate**, so the ring of the O stays wrapped around the disc all the way off screen, ending on solid vermillion that hands straight over to the ticker. The counter is not a circle but a **0.476 em × 0.498 em ellipse** (measured off the outline with opentype.js) and the disc takes the same proportions; the baseline is located by temporarily inserting a zero-size inline-block |
+| 02 | Ticker | Two rows run in opposite directions, with `timeScale` and skew driven by scroll velocity |
+| 03 | Manifesto | The stage pins and the quotation **lights up one word at a time** as you read it (24 words on a staggered scrub) |
+| 04 | Work | Pinned horizontal scroll. Cards drift vertically and rotate slightly as they cross, the heading travels against them, and the index top-right updates via ScrambleText |
+| 05 | Capabilities | Shapes morph between items with MorphSVG on a pinned stage |
+| 06 | Stats | Counters **follow the scroll** rather than firing once |
+| 07 | Process | **Four panels deal themselves into a stack.** The outgoing card settles back and dims, and the scroll snaps to each panel |
+| 08 | Contact | The huge headline assembles character by character on scrub |
+| — | Site-wide | Large faces lean with scroll velocity and settle when it stops. Section numerals roll in with ScrambleText. The **orbit dial** bottom-left drives a satellite on a MotionPath, a drawing arc and a percentage readout off a single trigger |
 
-## GSAP の使いどころ
+## Where GSAP is used
 
-| 機能 | 使用箇所 |
+| Feature | Used for |
 |---|---|
-| `CustomEase` | ブランド固有のイージング3種（`apogee` / `curtain` / `snapBack`）を定義し全体の基準に |
-| `gsap.registerEffect` | `riseIn` を登録し、立ち上がり系リビールを一意に統一 |
-| `ScrollSmoother` | 慣性スクロール + `effects()` による視差。pin されていない要素にのみ適用（両者は transform を奪い合うため） |
-| `SplitText` | `autoSplit` + `mask` で行/語/文字を分割。リサイズ・フォント差し替えで自動再分割 |
-| `ScrollTrigger` | 53インスタンス / 5 pin。scrub、`snap`、`batch`、`containerAnimation`、`invalidateOnRefresh` |
-| `containerAnimation` | 横スクロール中の作品カードに、横位置基準のトリガーを設定 |
-| `MotionPathPlugin` | ヒーローの軌道を周回する衛星2基と、スクロール進捗を刻むダイヤルの衛星（後者は `paused` tween の `progress()` を手で駆動） |
-| `DrawSVGPlugin` | 軌道リングの描画、スクロール誘導線のループ |
-| `MorphSVGPlugin` | Capabilities の項目切替に合わせて 円 ⇄ 正方形 ⇄ 三角 ⇄ 十字 ⇄ 菱形 をモーフ |
-| `ScrambleTextPlugin` | ナビのホバー、"orbit" の常時揺らぎ、ステータス行の巡回、インデックス番号 |
-| `Flip` | Collective の Grid ⇄ Index 表示切替（レイアウト差分を補間）。ケーススタディの飛行は pin されたコンテナ内が相手なので Flip を使わず矩形計算で実装 |
-| `Draggable` + `InertiaPlugin` | 受賞歴ストリップとヒーローのワードマークの慣性付きドラッグ |
-| `Observer` | マウス/タッチを正規化したヒーローのポインタ視差 |
-| `gsap.quickTo` | カスタムカーソル、マグネティックボタン、スクロール速度連動スキュー |
-| `ScrollToPlugin` | アンカーリンクを ScrollSmoother 経由で移動 |
-| `gsap.matchMedia` | デスクトップのみ pin を生成し、リサイズ時に破棄 |
-| `getVelocity()` | ティッカーの `timeScale` / skew / scaleY をスクロール速度で駆動 |
-| `snap` | プロセスのパネル送り、統計カウンタとプリローダーの整数スナップ |
-| `gsap.ticker` | ベルリン現地時刻の更新を rAF に相乗り |
+| `CustomEase` | Three brand-specific eases (`apogee` / `curtain` / `snapBack`) that everything else is measured against |
+| `gsap.registerEffect` | `riseIn`, so every "rise into place" reveal is identical |
+| `ScrollSmoother` | Inertial scrolling plus parallax via `effects()`, applied only to unpinned elements — the two fight over the transform otherwise |
+| `SplitText` | Lines/words/chars with `autoSplit` + `mask`, re-splitting automatically on resize and font swap |
+| `ScrollTrigger` | 53 instances / 5 pins. scrub, `snap`, `batch`, `containerAnimation`, `invalidateOnRefresh` |
+| `containerAnimation` | Horizontal-position triggers for the cards inside the horizontal gallery |
+| `MotionPathPlugin` | Two satellites orbiting in the hero, plus the scroll dial's satellite (that one is a `paused` tween whose `progress()` is driven by hand) |
+| `DrawSVGPlugin` | Drawing the orbit rings and looping the scroll cue |
+| `MorphSVGPlugin` | Circle ⇄ square ⇄ triangle ⇄ cross ⇄ diamond as the capability changes |
+| `ScrambleTextPlugin` | Nav hovers, the restless word "orbit", the cycling status line, and index numerals |
+| `Flip` | The Collective's Grid ⇄ Index toggle (interpolating the layout delta). The case-study flight does not use Flip — its source sits inside a pinned, transformed container, so the rects are computed directly |
+| `Draggable` + `InertiaPlugin` | The recognition strip and the hero wordmark |
+| `Observer` | Pointer parallax in the hero, with mouse and touch normalised |
+| `gsap.quickTo` | Custom cursor, magnetic buttons, velocity-driven skew |
+| `ScrollToPlugin` | Anchor links routed through ScrollSmoother |
+| `gsap.matchMedia` | Desktop-only pins, torn down on resize |
+| `getVelocity()` | Drives the ticker's `timeScale`, skew and scaleY |
+| `snap` | Panel-to-panel in Process, and integer snapping for the counters and preloader |
+| `gsap.ticker` | Piggybacks the Berlin clock onto rAF |
 
-## アクセシビリティ / 配慮
+## Accessibility
 
-- `prefers-reduced-motion: reduce` で ScrollSmoother・イントロ・アパーチャー・語の点灯・パネル積層を無効化。積層パネルは通常フローに戻して4枚とも読める状態にする
-- 装飾SVG・カーソル・グレインは `aria-hidden`
-- `SplitText` の分割部は `aria-label` に原文が保持される
-- カスタムカーソルは `pointer: fine` のみ、560px 以下では無効。OS標準のポインタに戻したい場合は [assets/js/app.js](assets/js/app.js) の `cursor()` 冒頭で `return` するだけでよく、`body.has-cursor` が付かないため `cursor: none` も適用されません
-- カーソルの `z-index` は 9900。オーバーレイ(9700)やトースト(9600)より上でないと、それらが出ている間ポインタが完全に見えなくなります
-- 表示切替トグルは `role="tab"` / `aria-selected`
+- `prefers-reduced-motion: reduce` disables ScrollSmoother, the intro, the aperture, the word illumination and the panel stack. The stacked panels revert to normal flow so all four stay readable.
+- Decorative SVG, the cursor and the grain are `aria-hidden`.
+- `SplitText` preserves the original text in `aria-label`.
+- The custom cursor is `pointer: fine` only and off below 560px. To fall back to the OS pointer, `return` at the top of `cursor()` in [assets/js/app.js](assets/js/app.js) — `body.has-cursor` is then never applied, so neither is `cursor: none`.
+- The cursor sits at `z-index: 9900`. It has to clear the overlay (9700) and the toast (9600), or the pointer disappears entirely while either is on screen.
+- The view toggle uses `role="tab"` / `aria-selected`.
 
-## 既知の制約
+## Known constraints
 
-- Chrome DevTools のように rAF がスロットルされる環境（非アクティブタブ等）では GSAP の `lagSmoothing` により進行が遅く見えます。実利用では問題ありません。
-- 作品画像はすべてインラインSVGの抽象コンポジション（外部画像アセットなし）。
-- Process のスナップが強く感じる場合は [assets/js/app.js](assets/js/app.js) の `processStack()` から `snap:` ブロックを削れば自由スクロールに戻ります。
+- Where rAF is throttled (an inactive tab, for instance), GSAP's `lagSmoothing` makes playback look slow. This does not affect real use.
+- All project imagery is abstract inline SVG — there are no external image assets.
+- If the Process snapping feels sticky, delete the `snap:` block from `processStack()` in [assets/js/app.js](assets/js/app.js) to restore free scrolling.

@@ -85,7 +85,7 @@ Keyboard support throughout: everything is a real button and reachable with `Tab
 
 ## Scroll set-pieces
 
-**Five pins** and 53 ScrollTriggers across the page.
+**Five pins** and ~76 ScrollTriggers across the page (most of them cheap in-view flags — see Performance notes).
 
 | # | Section | What happens |
 |---|---|---|
@@ -107,7 +107,7 @@ Keyboard support throughout: everything is a real button and reachable with `Tab
 | `gsap.registerEffect` | `riseIn`, so every "rise into place" reveal is identical |
 | `ScrollSmoother` | Inertial scrolling plus parallax via `effects()`, applied only to unpinned elements — the two fight over the transform otherwise |
 | `SplitText` | Lines/words/chars with `autoSplit` + `mask`, re-splitting automatically on resize and font swap |
-| `ScrollTrigger` | 53 instances / 5 pins. scrub, `snap`, `batch`, `containerAnimation`, `invalidateOnRefresh` |
+| `ScrollTrigger` | ~76 instances / 5 pins. scrub, `snap`, `batch`, `containerAnimation`, `invalidateOnRefresh` |
 | `containerAnimation` | Horizontal-position triggers for the cards inside the horizontal gallery |
 | `MotionPathPlugin` | Two satellites orbiting in the hero, plus the scroll dial's satellite (that one is a `paused` tween whose `progress()` is driven by hand) |
 | `DrawSVGPlugin` | Drawing the orbit rings and looping the scroll cue |
@@ -131,6 +131,17 @@ Keyboard support throughout: everything is a real button and reachable with `Tab
 - The custom cursor is `pointer: fine` only and off below 560px. To fall back to the OS pointer, `return` at the top of `cursor()` in [assets/js/app.js](assets/js/app.js) — `body.has-cursor` is then never applied, so neither is `cursor: none`.
 - The cursor sits at `z-index: 9900`. It has to clear the overlay (9700) and the toast (9600), or the pointer disappears entirely while either is on screen.
 - The view toggle uses `role="tab"` / `aria-selected`.
+
+## Performance notes
+
+ScrollSmoother ticks ScrollTrigger every frame whether or not the page actually moved, so two rules apply to anything hanging off `onUpdate`:
+
+- **Only write when the value changed.** An unguarded `quickTo` call in `onUpdate` restarts its tween every frame, rewriting inline styles forever while the page stands still. Before this was guarded the page was issuing roughly 6,000 style writes a second at rest, across ~78 elements including display type in every off-screen section — a whole-document style recalc per frame, which reads as the entire page shimmering.
+- **Only write to what is on screen.** The velocity lean keeps a `Set` of the headings currently in view and drives only those; the ticker skips its 48 spans entirely while off screen.
+
+Perpetual tweens are parked by `idleWhenOffscreen()` when their section leaves the viewport — the marquees, the hero's orbit and satellites, the rotating capability shape. A repaint anywhere re-composites the full-viewport blended grain layer, so animation nobody can see is not free.
+
+At rest at the top the page now issues ~560 style writes a second, all of them on the four small SVG elements the hero is actually animating.
 
 ## Known constraints
 

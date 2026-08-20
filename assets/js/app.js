@@ -145,6 +145,23 @@ function intro() {
   return tl;
 }
 
+
+/* Perpetual tweens keep repainting even when nobody can see them, and every
+   repaint re-composites the full-viewport blended grain layer on top. Park
+   them whenever their section leaves the viewport. onRefresh sets the state
+   at creation too — onToggle alone never fires for a section that starts
+   off screen, which is most of them. */
+function idleWhenOffscreen(trigger, tweens) {
+  const list = [].concat(tweens).filter(Boolean);
+  if (!list.length) return;
+  const set = active => list.forEach(t => (active ? t.play() : t.pause()));
+  ScrollTrigger.create({
+    trigger, start: 'top bottom', end: 'bottom top',
+    onToggle: self => set(self.isActive),
+    onRefresh: self => set(self.isActive)
+  });
+}
+
 /* ─────────────────────────────────────────────
    04 — HERO: perpetual orbit + pointer parallax
    ───────────────────────────────────────────── */
@@ -152,22 +169,24 @@ function hero() {
   if (reduced) return;                             // no perpetual motion, no scrub
 
   /* satellite riding the dashed orbit path */
-  gsap.to('.orbit-sat', {
+  const sat = gsap.to('.orbit-sat', {
     motionPath: { path: '#orbitPath', align: '#orbitPath', alignOrigin: [0.5, 0.5], start: 0, end: 1 },
     duration: 26, repeat: -1, ease: 'none'
   });
-  gsap.to('.orbit-sat-2', {
+  const sat2 = gsap.to('.orbit-sat-2', {
     motionPath: { path: '#orbitPath', align: '#orbitPath', alignOrigin: [0.5, 0.5], start: 0.5, end: -0.5 },
     duration: 44, repeat: -1, ease: 'none'
   });
-  gsap.to('.nav__glyph-sat', {
+  gsap.to('.nav__glyph-sat', {                       // in the fixed nav — always visible
     rotation: 360, transformOrigin: '20px 20px', duration: 9, repeat: -1, ease: 'none'
   });
-  gsap.to('.hero__orbit', { rotation: 360, duration: 220, repeat: -1, ease: 'none' });
+  const spin = gsap.to('.hero__orbit', { rotation: 360, duration: 220, repeat: -1, ease: 'none' });
 
   /* scroll cue line drawing on a loop */
-  gsap.fromTo('.scroll-line', { drawSVG: '0% 0%' },
+  const cue = gsap.fromTo('.scroll-line', { drawSVG: '0% 0%' },
     { drawSVG: '0% 100%', duration: 1.4, repeat: -1, repeatDelay: 0.5, ease: 'power2.inOut' });
+
+  idleWhenOffscreen('.hero', [sat, sat2, spin, cue]);
 
   aperture();
 
@@ -466,21 +485,40 @@ function ticker() {
   const skewTo = gsap.quickTo('.ticker__set span', 'skewX', { duration: 0.7, ease: 'power3' });
   const scaleTo = gsap.quickTo('.ticker__set span', 'scaleY', { duration: 0.7, ease: 'power3' });
 
+  /* ScrollSmoother ticks ScrollTrigger every frame whether or not the page
+     actually moved, so an unguarded onUpdate restarts these quickTo tweens
+     forever and rewrites inline styles on 48 spans at 60fps while the page
+     is standing still. Only write when the value has really changed. */
+  let lastSkew = 0, lastScale = 1, lastTime = 1, visible = false;
+
+  ScrollTrigger.create({
+    trigger: '.ticker', start: 'top bottom', end: 'bottom top',
+    onToggle: self => (visible = self.isActive),
+    onRefresh: self => (visible = self.isActive)
+  });
+
   ScrollTrigger.create({
     onUpdate: self => {
       const v = self.getVelocity();
       const t = gsap.utils.clamp(0.4, 5, 1 + Math.abs(v) / 900);
-      loop.timeScale(t);
-      loopRev.timeScale(t);
-      skewTo(gsap.utils.clamp(-9, 9, v / -190));
-      scaleTo(gsap.utils.clamp(1, 1.14, 1 + Math.abs(v) / 12000));
+      if (Math.abs(t - lastTime) > 0.01) { loop.timeScale(t); loopRev.timeScale(t); lastTime = t; }
+      if (!visible) return;                      // 48 spans nobody can see
+
+      const skew = gsap.utils.clamp(-9, 9, v / -190);
+      const scale = gsap.utils.clamp(1, 1.14, 1 + Math.abs(v) / 12000);
+      if (Math.abs(skew - lastSkew) > 0.01) { skewTo(skew); lastSkew = skew; }
+      if (Math.abs(scale - lastScale) > 0.001) { scaleTo(scale); lastScale = scale; }
     }
   });
   /* settle back when scrolling stops */
   ScrollTrigger.addEventListener('scrollEnd', () => {
     gsap.to([loop, loopRev], { timeScale: 1, duration: 1.2 });
-    skewTo(0); scaleTo(1);
+    lastTime = 1;
+    if (lastSkew) { skewTo(0); lastSkew = 0; }
+    if (lastScale !== 1) { scaleTo(1); lastScale = 1; }
   });
+
+  idleWhenOffscreen('.ticker', [loop, loopRev]);
 }
 
 /* ─────────────────────────────────────────────
@@ -643,7 +681,8 @@ function capabilities() {
   const bignum = q('[data-cap-num]');
   const caps = qa('[data-cap]');
 
-  gsap.to('.caps__shape', { rotation: 360, duration: 90, repeat: -1, ease: 'none', transformOrigin: '50% 50%' });
+  idleWhenOffscreen('.caps',
+    gsap.to('.caps__shape', { rotation: 360, duration: 90, repeat: -1, ease: 'none', transformOrigin: '50% 50%' }));
 
   caps.forEach((cap, i) => {
     const shape = cap.dataset.shape;
@@ -1281,14 +1320,36 @@ function dial() {
 function scrollCraft() {
   if (reduced) return;
 
-  /* every big face leans with the scroll and settles when it stops */
+  /* Every big face leans with the scroll and settles when it stops — but only
+     the ones actually on screen. Writing skewY to all thirty of them, most of
+     which sit thousands of pixels away, forces a whole-document style recalc
+     on every scroll frame; in view there are rarely more than four. */
   const leaning = qa('.panel__title, .cap__name, .contact__title, .work__end h3, .proj h3, .tenet h3');
   if (leaning.length) {
-    const lean = gsap.quickTo(leaning, 'skewY', { duration: 0.65, ease: 'power3' });
-    ScrollTrigger.create({
-      onUpdate: self => lean(gsap.utils.clamp(-5, 5, self.getVelocity() / -460))
+    const setters = new Map();
+    const inView = new Set();
+
+    leaning.forEach(el => {
+      setters.set(el, gsap.quickTo(el, 'skewY', { duration: 0.65, ease: 'power3' }));
+      const track = self => (self.isActive ? inView.add(el) : inView.delete(el));
+      ScrollTrigger.create({
+        trigger: el, start: 'top bottom', end: 'bottom top',
+        onToggle: track, onRefresh: track
+      });
     });
-    ScrollTrigger.addEventListener('scrollEnd', () => lean(0));
+
+    let last = 0;
+    const leanAll = v => inView.forEach(el => setters.get(el)(v));
+
+    ScrollTrigger.create({
+      onUpdate: self => {
+        const v = gsap.utils.clamp(-5, 5, self.getVelocity() / -460);
+        if (Math.abs(v - last) < 0.01) return;   // idle: never touch the DOM
+        last = v;
+        leanAll(v);
+      }
+    });
+    ScrollTrigger.addEventListener('scrollEnd', () => { if (last) { leanAll(0); last = 0; } });
   }
 
   /* the technical numerals roll into place like a counter */

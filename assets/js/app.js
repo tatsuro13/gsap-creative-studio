@@ -35,10 +35,37 @@ const q = (s, ctx = document) => ctx.querySelector(s);
 const qa = (s, ctx = document) => gsap.utils.toArray(s, ctx);
 
 /* ─────────────────────────────────────────────
+   DEBUG KILL SWITCHES
+   ?off=grain,cursor,…  disables one system at a
+   time so a rendering fault can be bisected on
+   the machine that actually reproduces it.
+   Names: grain vignette blend cursor smooth effects
+          aperture heroanim marquee dial, plus the
+          aperture's own parts: ap-chars ap-disc
+          ap-orbit ap-fade ap-wc
+   ───────────────────────────────────────────── */
+const OFF = new Set(
+  (new URLSearchParams(location.search).get('off') || '')
+    .split(',').map(x => x.trim()).filter(Boolean)
+);
+const isOff = name => OFF.has(name) || OFF.has('all');
+
+if (OFF.size) {
+  if (isOff('grain')) q('.grain')?.remove();
+  if (isOff('vignette')) q('.vignette')?.remove();
+  if (isOff('blend')) {
+    const st = document.createElement('style');
+    st.textContent = '*{mix-blend-mode:normal!important}';
+    document.head.appendChild(st);
+  }
+  console.info('[apogee] disabled:', [...OFF].join(', '));
+}
+
+/* ─────────────────────────────────────────────
    01 — SMOOTH SCROLL
    ───────────────────────────────────────────── */
 let smoother;
-if (!reduced) {
+if (!reduced && !isOff('smooth')) {
   smoother = ScrollSmoother.create({
     wrapper: '#smooth-wrapper',
     content: '#smooth-content',
@@ -102,6 +129,10 @@ function intro() {
     onStart: () => { if (smoother) smoother.paused(true); },
     onComplete: () => {
       loader.remove();
+      /* the line box masked the letters for the reveal; the aperture scales
+         each letter individually from here, so the clip has to come off or
+         it crops them as they grow */
+      q('.hero__title-line')?.classList.add('is-unmasked');
       if (smoother) smoother.paused(false);
       ScrollTrigger.refresh();
     }
@@ -187,6 +218,7 @@ function hero() {
     { drawSVG: '0% 100%', duration: 1.4, repeat: -1, repeatDelay: 0.5, ease: 'power2.inOut' });
 
   idleWhenOffscreen('.hero', [sat, sat2, spin, cue]);
+  if (isOff('heroanim')) [sat, sat2, spin, cue].forEach(t => t.pause(0));
 
   aperture();
 
@@ -219,12 +251,16 @@ function hero() {
    around the disc all the way off screen.
    ───────────────────────────────────────────── */
 function aperture() {
+  if (isOff('aperture')) return;
   const hero = q('.hero');
   const title = q('.hero__title');
   const line = q('.hero__title-line');
   const disc = q('[data-aperture]');
   const oChar = q('[data-hero-o]');
-  const geo = { scale: 30 };
+  const chars = qa('[data-hero-char]');
+  const portal = q('[data-portal]');
+  const ring = q('[data-portal-ring]');
+  const geo = { scale: 30, ringRx: 1, ringRy: 1, charCap: 2.6 };
 
   /* Exact geometry of Jost 500 "O", read off the font outline with
      opentype.js (same toolchain as scripts/make-brand-assets.mjs):
@@ -239,14 +275,14 @@ function aperture() {
      Measuring the span's border box instead would be wrong twice over: the
      box is the line box, not the glyph, and letter-spacing shifts its
      centre off the ink. */
-  const O = { cx: 0.401, cy: 0.350, w: 0.476, h: 0.498, over: 1.06 };
+  const O = { cx: 0.401, cy: 0.350, w: 0.476, h: 0.498, over: 1.06, outer: 0.727, outerH: 0.728 };
 
   /* measured on every refresh — the O moves with every breakpoint */
   const place = () => {
     /* geometry has to be read with the wordmark at rest, or a refresh part
        way through the pinned scrub would measure the scaled-up letter */
-    const scaleWas = gsap.getProperty(title, 'scale') || 1;
-    gsap.set(title, { scale: 1 });
+    const scaleWas = gsap.getProperty(chars[0], 'scaleX') || 1;
+    gsap.set(chars, { scaleX: 1, scaleY: 1 });
 
     const h = hero.getBoundingClientRect();
     const box = oChar.getBoundingClientRect();
@@ -273,7 +309,30 @@ function aperture() {
     /* geometry only — scale and opacity belong to the scrubbed timeline, or a
        refresh mid-sequence would snap the disc back to its resting size */
     gsap.set(disc, { width: dw, height: dh, x: cx - dw / 2, y: cy - dh / 2 });
-    gsap.set(title, { transformOrigin: `${cx - title.offsetLeft}px ${cy - title.offsetTop}px` });
+
+    /* Each letter scales about the counter of the O, expressed in its own
+       coordinate space. Scaling the six letters individually is visually
+       identical to scaling their parent — they share one origin, so nothing
+       shifts relative to anything else — but it keeps every composited layer
+       small. The whole wordmark is 1645px wide; one letter is ~270px, so at
+       the disc's full 16.7× a letter is ~4,500px where the wordmark would be
+       18,000px, and Chrome never has to tile a layer past its texture limit. */
+    chars.forEach(c => {
+      const r = c.getBoundingClientRect();
+      gsap.set(c, {
+        transformOrigin: `${cx - (r.left - h.left - lx)}px ${cy - (r.top - h.top - ly)}px`
+      });
+    });
+
+    /* The ring of the O as vector, a hair inside the glyph's outer ink so it
+       can never peek out from behind the real letter while both are up. */
+    portal.setAttribute('viewBox', `0 0 ${h.width} ${h.height}`);
+    geo.ringRx = (O.outer * fs / 2) * 0.985;
+    geo.ringRy = (O.outerH * fs / 2) * 0.985;
+    ring.setAttribute('cx', cx);
+    ring.setAttribute('cy', cy);
+    ring.setAttribute('rx', geo.ringRx);
+    ring.setAttribute('ry', geo.ringRy);
 
     const far = Math.max(
       Math.hypot(cx, cy), Math.hypot(h.width - cx, cy),
@@ -281,7 +340,7 @@ function aperture() {
     /* the narrow axis decides coverage — both must clear the far corner */
     geo.scale = (far * 2.6) / Math.min(dw, dh);
 
-    gsap.set(title, { scale: scaleWas });
+    gsap.set(chars, { scaleX: scaleWas, scaleY: scaleWas });
     return geo.scale;
   };
   place();
@@ -292,32 +351,84 @@ function aperture() {
       start: 'top top',
       end: '+=160%',
       pin: true,
-      scrub: 0.9,
+      /* scrub:true, not a number. ScrollSmoother already eases the scroll
+         position, so a numeric scrub double-smooths; jumping to the top from
+         the bottom then left the wordmark stranded at 16× for ~67 frames
+         while the lag caught up. Tracking the position exactly means at most
+         one such frame. */
+      scrub: true,
       anticipatePin: 1,
       invalidateOnRefresh: true,
-      onRefresh: place
+      onRefresh: place,
+      /* Promote only while the sequence is live. Left on permanently this
+         would pin a texture the size of the largest frame in GPU memory;
+         left off entirely Chrome re-rasterises the glyphs at every step of
+         the climb. Scope it to the pin and both problems go away. */
+      onToggle: self => {
+        line.classList.add('is-unmasked');
+        /* Measured: promoting the text-heavy .hero__top/.hero__bottom with
+           will-change:opacity made the settle markedly worse (7 long frames
+           per 6 runs against 2 per 4). Only the transformed elements get a
+           hint. */
+        /* The orbit is 2234px of stroked SVG turning continuously; unpromoted,
+           Chrome re-rasterises all of it every frame and the cost lands just
+           as the hero settles back at the top. Measured over six runs: long
+           frames (>25ms) went from one or two per landing, worst 116ms, to
+           none at all, worst 20ms. Scoped to the pin so the texture is not
+           resident for the whole page. */
+        if (isOff('ap-wc')) return;
+        gsap.set([...chars, disc, q('.hero__orbit')],
+          { willChange: self.isActive ? 'transform' : 'auto' });
+      }
     }
   });
 
-  tl.to('.hero__top, .hero__bottom, .hero__rules', { opacity: 0, ease: 'none', duration: 0.22 }, 0)
-    .to('.hero__orbit', { scale: 2.6, opacity: 0, ease: 'power1.in', duration: 0.75 }, 0)
+  /* ?off=ap-chars / ap-disc / ap-orbit / ap-fade / ap-wc bisect the pieces */
+  tl.to('.hero__top, .hero__bottom, .hero__rules',
+      { opacity: isOff('ap-fade') ? 1 : 0, ease: 'none', duration: 0.22 }, 0)
+    .to('.hero__orbit', isOff('ap-orbit')
+      ? { opacity: 1, duration: 0.75 }
+      : { scale: 2.6, opacity: 0, ease: 'power1.in', duration: 0.75 }, 0)
     /* Disc and wordmark climb together: both start at scale 1 — the disc is
        already sized to the counter — and share one curve, so the ring of the O
        stays locked around the disc the whole way out. Starting the disc at 0
        instead would make it lag the letter badly through the early frames. */
-    .fromTo(disc, { scale: 1, opacity: 0 }, { opacity: 1, ease: 'none', duration: 0.06 }, 0.10)
-    .fromTo(disc, { scale: 1 }, { scale: () => geo.scale, ease: 'power2.in', duration: 0.82 }, 0.10)
-    .fromTo(title, { scale: 1 }, { scale: () => geo.scale, ease: 'power2.in', duration: 0.82 }, 0.10)
-    /* the climb finishes at 92% so the last stretch of the pin is solid
-       vermillion, handing the ticker an identical ground to continue on */
-    .to(title, { opacity: 0, ease: 'none', duration: 0.06 }, 0.9);
+    .fromTo(disc, { scale: 1, opacity: 0 },
+      { opacity: isOff('ap-disc') ? 0 : 1, ease: 'none', duration: 0.06 }, 0.10)
+    .fromTo(disc, { scale: 1 },
+      { scale: () => (isOff('ap-disc') ? 1 : geo.scale), ease: 'power2.in', duration: 0.82,
+        onUpdate() {
+          /* the ring tracks the disc exactly, by radius rather than scale */
+          const k = gsap.getProperty(disc, 'scale') || 1;
+          ring.setAttribute('rx', (geo.ringRx * k).toFixed(2));
+          ring.setAttribute('ry', (geo.ringRy * k).toFixed(2));
+        } }, 0.10)
+    /* The letters only run to charCap. By then every letter but the O has
+       already left the frame, and the vector ring below has taken the O's
+       place exactly, so capping them here is invisible — and it keeps Chrome
+       from re-rasterising six glyph layers at every step of a 20× climb,
+       which is what produced the flicker. */
+    .fromTo(chars, { scaleX: 1, scaleY: 1 }, {
+      scaleX: () => (isOff('ap-chars') ? 1 : geo.scale),
+      scaleY: () => (isOff('ap-chars') ? 1 : geo.scale),
+      ease: 'power2.in', duration: 0.82,
+      modifiers: {
+        scaleX: v => Math.min(parseFloat(v), geo.charCap),
+        scaleY: v => Math.min(parseFloat(v), geo.charCap)
+      }
+    }, 0.10)
+    /* the ring appears behind the still-opaque letters, then they go */
+    .to(ring, { opacity: 1, ease: 'none', duration: 0.01 }, 0.11)
+    .to(title, { opacity: 0, ease: 'none', duration: 0.06 }, 0.30)
+
+    ;
 }
 
 /* ─────────────────────────────────────────────
    05 — CUSTOM CURSOR
    ───────────────────────────────────────────── */
 function cursor() {
-  if (reduced || !window.matchMedia('(pointer:fine)').matches) return;
+  if (reduced || isOff('cursor') || !window.matchMedia('(pointer:fine)').matches) return;
   const el = q('.cursor');
   const ring = q('.cursor__ring');
   const label = q('.cursor__label span');
@@ -519,6 +630,7 @@ function ticker() {
   });
 
   idleWhenOffscreen('.ticker', [loop, loopRev]);
+  if (isOff('marquee')) { loop.pause(0); loopRev.pause(0); }
 }
 
 /* ─────────────────────────────────────────────
@@ -994,7 +1106,7 @@ function contact() {
   }, i * 3.4));
 
   /* ScrollSmoother parallax effects — depth without a single scroll listener */
-  if (smoother) {
+  if (smoother && !isOff('effects')) {
     /* only on elements outside a pin — ScrollSmoother effects and
        ScrollTrigger pinning both own the transform and will fight */
     smoother.effects('.footer__word', { speed: 0.8 });
@@ -1284,7 +1396,7 @@ function affordances() {
    ───────────────────────────────────────────── */
 function dial() {
   const el = q('[data-dial]');
-  if (!el || reduced) return;
+  if (!el || reduced || isOff('dial')) { el?.remove(); return; }
 
   const arc = q('.dial__arc');
   const num = q('[data-dial-num]');
@@ -1402,6 +1514,7 @@ document.fonts.ready.then(() => {
   if (reduced) {
     /* nothing to reveal — no intro ran, so every element is already at rest */
     q('.loader')?.remove();
+    q('.hero__title-line')?.classList.add('is-unmasked');
     gsap.set('.cap__body', { opacity: 1 });
     gsap.set('.cursor', { display: 'none' });
   } else {

@@ -81,7 +81,13 @@ button{cursor:pointer}
 
 /* ═══════════ ATMOSPHERE ═══════════ */
 .grain{
-  position:fixed;inset:-150%;z-index:9000;pointer-events:none;
+  /* inset only has to cover the ±3% the keyframes travel. It used to be
+     -150%: a 4660×3200 box, nearly sixteen viewports, all of it re-blended
+     on any repaint underneath. -6% covers the travel and cuts that by ~13×.
+     Do not add will-change here — promoting a blended element to its own
+     layer while it still needs its backdrop makes Chrome squash and
+     re-promote layers instead of helping. */
+  position:fixed;inset:-6%;z-index:9000;pointer-events:none;
   opacity:.055;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grainShift 6s steps(6) infinite;
@@ -246,7 +252,10 @@ body.has-cursor,body.has-cursor *{cursor:none!important}
   margin:clamp(20px,4vh,60px) 0;
   text-align:center;
 }
+/* the mask is only needed for the intro reveal; once the letters carry their
+   own scale it has to be released or the line box clips them */
 .hero__title-line{display:flex;justify-content:space-between;overflow:hidden;padding-bottom:.06em}
+.hero__title-line.is-unmasked{overflow:visible}
 .hero__title-line>span{display:inline-block;will-change:transform}
 
 .hero__bottom{position:relative;z-index:2;display:grid;grid-template-columns:1.4fr 1fr auto;gap:clamp(20px,4vw,60px);align-items:end}
@@ -445,6 +454,14 @@ body.has-cursor,body.has-cursor *{cursor:none!important}
 
 
 /* ═══════════ APERTURE — the counter of the O ═══════════ */
+/* sits directly under the disc: the disc covers the counter, so what is left
+   showing of this ellipse is exactly the ring of the O */
+.hero__portal{
+  position:absolute;inset:0;z-index:2;
+  width:100%;height:100%;overflow:visible;pointer-events:none;
+}
+.hero__portal ellipse{fill:var(--paper);opacity:0}
+
 .aperture{
   position:absolute;top:0;left:0;z-index:3;
   width:100px;height:100px;border-radius:50%;

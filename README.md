@@ -139,9 +139,45 @@ ScrollSmoother ticks ScrollTrigger every frame whether or not the page actually 
 - **Only write when the value changed.** An unguarded `quickTo` call in `onUpdate` restarts its tween every frame, rewriting inline styles forever while the page stands still. Before this was guarded the page was issuing roughly 6,000 style writes a second at rest, across ~78 elements including display type in every off-screen section — a whole-document style recalc per frame, which reads as the entire page shimmering.
 - **Only write to what is on screen.** The velocity lean keeps a `Set` of the headings currently in view and drives only those; the ticker skips its 48 spans entirely while off screen.
 
-Perpetual tweens are parked by `idleWhenOffscreen()` when their section leaves the viewport — the marquees, the hero's orbit and satellites, the rotating capability shape. A repaint anywhere re-composites the full-viewport blended grain layer, so animation nobody can see is not free.
+Perpetual tweens are parked by `idleWhenOffscreen()` when their section leaves the viewport — the marquees, the hero's orbit and satellites, the rotating capability shape. A repaint anywhere re-composites the blended grain layer, so animation nobody can see is not free.
 
-At rest at the top the page now issues ~560 style writes a second, all of them on the four small SVG elements the hero is actually animating.
+**Never scale text by a large factor.** This was the flicker, isolated with the `?off=` switches below: `?off=ap-chars` (letters hold at 1×, everything else unchanged) made it stop. Chrome re-rasterises glyphs at every step of a scale, and the aperture was taking six text layers to 20×. Splitting the wordmark into per-letter layers kept each one inside the texture limit but did not reduce the work — the glyphs were still being redrawn at every scale.
+
+The ring of the O is now a vector ellipse in a viewport-sized SVG (`.hero__portal`), sized from the same font metrics and sitting directly under the disc, so what shows of it is exactly the ring. It grows by animating its **radii**, not by a transform, so its layer never needs to be larger than the viewport. The letters stop at 2.6× and fade — by then every letter but the O has already left the frame, and the vector ring has taken the O's place exactly. Peak glyph rasterisation went from 11,446 device px to 1,474.
+
+**Promote what animates continuously and is large.** `.hero__orbit` is 2234 CSS px of stroked SVG turning on a 220-second loop. Unpromoted, Chrome re-rasterises the whole thing every frame, and the cost lands exactly as the hero settles back at the top after a fast scroll home — measured in Chrome at 2.2 dpr, one or two frames over 25 ms per landing with a worst case of 116 ms. Hinting it with `will-change: transform` removes them: zero frames over 25 ms across six landings, worst 20.5 ms. The hint is applied by the aperture pin's `onToggle` rather than in CSS, so a texture that size is not resident while the hero is off screen.
+
+The inverse is also true and was measured: adding `will-change: opacity` to the text-heavy `.hero__top` / `.hero__bottom`, which do fade across the sequence, made the landing markedly *worse* (seven long frames per six runs against two per four). Promote transformed boxes, not blocks of text.
+
+**Keep composited layers inside the GPU texture limit.** Chrome cannot hold a composited layer beyond roughly 16384 *device* pixels; past that it tiles or drops to software rasterisation, which shows up as the whole top of the page flickering after a fast scroll home. The aperture scales the wordmark, and as one element it reached 16.7× — 18,172 CSS px, which on a 2.2 dpr display is about **40,000 device pixels, 2.4× over the limit**.
+
+The fix is not to cap the scale — capping it breaks the effect, because the ring of the O has to stay wrapped around the disc the whole way out. Instead the scale moves off the wordmark and onto **each letter individually**. Scaling six letters about one shared origin is visually identical to scaling their parent about that origin — nothing shifts relative to anything else — but the layers are a sixth of the size. The wordmark is 1645px wide; one letter is ~270px, so at the disc's full 20× a letter is ~5,200 CSS px / 11,446 device px, comfortably inside the limit, and the ring still travels all the way off screen locked to the disc.
+
+`.hero__title-line` carries `overflow: hidden` to mask the intro reveal, which would crop the letters once they scale on their own, so the intro releases it on completion.
+
+`will-change: transform` is applied to those two elements by the pin's `onToggle` and removed again on the way out. Permanently on, it would pin a texture the size of the largest frame in GPU memory; permanently off, Chrome re-rasterises the glyphs at every step of the climb.
+
+Numeric `scrub` values are also worth questioning under ScrollSmoother — the smoother already eases the scroll position, so a numeric scrub double-smooths it. The aperture uses `scrub: true`.
+
+**Do not blend a fixed layer against the scroller.** `.grain` covers the viewport above everything, and it used to carry `mix-blend-mode: overlay`. A blended element has to read its backdrop — here `#smooth-content`, a composited layer whose transform changes every frame, sitting under five pins that re-layerise as they enter and leave. Chrome flickered the whole top of the page after a fast scroll back to it, because every one of those layer changes forces the blend to be recomputed. Compositing the grain normally removes the backdrop dependency, so it can be cached as a plain static layer. Its `inset` was also `-150%` — a 4660×3200 box, nearly sixteen viewports — where the keyframes only travel ±3%; `inset: -6%` covers them and cuts the area by about 13×.
+
+To put the blend back, add `mix-blend-mode: overlay` to `.grain` (and drop the opacity back to `.055`). Do not pair it with `will-change: transform`: promoting a blended element to its own layer while it still needs the backdrop is what makes Chrome squash and re-promote layers.
+
+`.cursor` is the one fixed blended layer left — `difference`, so it reads on both grounds. It is 44px, so its backdrop region is tiny, but it is the next thing to convert if flicker ever returns; the section-theme hook that drives `.nav.is-paper` and `.dial.is-paper` would give it explicit colours instead.
+
+At rest at the top the page now issues ~530 style writes a second, all of them on the four small SVG elements the hero is actually animating.
+
+## Debugging
+
+`?off=` disables systems one at a time, so a rendering fault can be bisected on the machine that actually reproduces it:
+
+```
+http://localhost:4173/?off=grain
+http://localhost:4173/?off=cursor,effects
+http://localhost:4173/?off=all
+```
+
+Names: `grain` `vignette` `blend` `cursor` `smooth` `effects` `aperture` `heroanim` `marquee` `dial`, plus the aperture's own parts: `ap-chars` `ap-disc` `ap-orbit` `ap-fade` `ap-wc`. The active list is logged to the console on load.
 
 ## Known constraints
 

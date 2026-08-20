@@ -209,6 +209,14 @@
       <span class="hero__title-line"><span data-hero-char>A</span><span data-hero-char>P</span><span data-hero-char data-hero-o>O</span><span data-hero-char>G</span><span data-hero-char>E</span><span data-hero-char>E</span></span>
     </h1>
 
+    <!-- The ring of the O, as vector. Chrome re-rasterises glyphs at every
+         step of a scale, so the wordmark cannot be the thing that grows to
+         20×; this ellipse carries the ring instead and grows by geometry
+         inside a viewport-sized SVG, which never needs a bigger layer. -->
+    <svg class="hero__portal" data-portal aria-hidden="true" preserveAspectRatio="none">
+      <ellipse data-portal-ring cx="0" cy="0" rx="0" ry="0"/>
+    </svg>
+
     <!-- grows out of the counter of the O and swallows the viewport -->
     <div class="aperture" data-aperture aria-hidden="true"></div>
 

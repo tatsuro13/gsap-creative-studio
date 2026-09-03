@@ -40,7 +40,7 @@ const qa = (s, ctx = document) => gsap.utils.toArray(s, ctx);
    time so a rendering fault can be bisected on
    the machine that actually reproduces it.
    Names: grain vignette blend cursor smooth effects
-          aperture heroanim marquee dial, plus the
+          aperture heroanim marquee dial dots transmission, plus the
           aperture's own parts: ap-chars ap-disc
           ap-orbit ap-fade ap-wc
    ───────────────────────────────────────────── */
@@ -770,7 +770,114 @@ function work() {
 }
 
 /* ─────────────────────────────────────────────
-   10 — CAPABILITIES: pinned index + MorphSVG
+   10 — CAPABILITY SIGNAL
+   A procedural 5.2-second dot loop: the texture
+   of a short halftone film, without a video file.
+   ───────────────────────────────────────────── */
+function capabilitySignal() {
+  const canvas = q('[data-dot-field]');
+  const host = canvas?.closest('.caps__signal');
+  if (!canvas || !host || isOff('dots')) return;
+
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) return;
+
+  let width = 0, height = 0, dpr = 1;
+  let active = false, raf = 0, lastFrame = -Infinity;
+  let shownMode = Number(host.dataset.dotMode) || 0;
+
+  const resize = () => {
+    const r = host.getBoundingClientRect();
+    width = Math.max(1, Math.round(r.width));
+    height = Math.max(1, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const nextW = Math.round(width * dpr);
+    const nextH = Math.round(height * dpr);
+    if (canvas.width !== nextW || canvas.height !== nextH) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  };
+
+  const draw = ms => {
+    if (!width || !height) resize();
+    const targetMode = Number(host.dataset.dotMode) || 0;
+    shownMode += (targetMode - shownMode) * 0.055;
+
+    /* modulo time makes the field return to the exact same frame */
+    const t = ((ms % 5200) / 5200) * Math.PI * 2;
+    const spacing = gsap.utils.clamp(10, 17, width / 34);
+    const cols = Math.ceil(width / spacing) + 1;
+    const rows = Math.ceil(height / spacing) + 1;
+    const focusX = Math.cos(t * 0.82 + shownMode * 0.91) * 0.34;
+    const focusY = Math.sin(t * 1.07 + shownMode * 0.63) * 0.26;
+
+    ctx.fillStyle = '#090c0a';
+    ctx.fillRect(0, 0, width, height);
+    ctx.beginPath();
+    const hot = new Path2D();
+
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        const x = col * spacing + spacing * 0.5;
+        const y = row * spacing + spacing * 0.5;
+        const nx = (x / width - 0.5) * 2;
+        const ny = (y / height - 0.5) * 2;
+        const distance = Math.hypot(nx * 0.8, ny);
+        const ripple = 0.5 + 0.5 * Math.sin(distance * (15 + shownMode * 0.45) - t * 3.1);
+        const sweep = 0.5 + 0.5 * Math.sin((nx * Math.cos(t) + ny * Math.sin(t)) * 9 - t * 2.2);
+        const lens = Math.exp(-Math.hypot(nx - focusX, ny - focusY) * 5.2);
+        const edge = Math.max(0, 1 - distance * 0.44);
+        const energy = gsap.utils.clamp(0, 1, (ripple * 0.38 + sweep * 0.25 + lens * 0.72) * edge);
+        const radius = spacing * (0.055 + energy * 0.235);
+        const path = lens > 0.68 && ripple > 0.54 ? hot : ctx;
+        path.moveTo(x + radius, y);
+        path.arc(x, y, radius, 0, Math.PI * 2);
+      }
+    }
+
+    ctx.fillStyle = 'rgba(237,231,219,.72)';
+    ctx.fill();
+    ctx.fillStyle = 'rgba(143,219,255,.94)';
+    ctx.fill(hot);
+  };
+
+  const loop = ms => {
+    if (!active) { raf = 0; return; }
+    if (ms - lastFrame >= 32) {
+      draw(ms);
+      lastFrame = ms;
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  const start = () => {
+    if (!active || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  };
+  const stop = () => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  };
+
+  resize();
+  draw(reduced ? 1800 : performance.now());
+
+  new ResizeObserver(() => {
+    resize();
+    if (reduced || !active) draw(reduced ? 1800 : performance.now());
+  }).observe(host);
+
+  new IntersectionObserver(([entry]) => {
+    active = entry.isIntersecting && !reduced;
+    active ? start() : stop();
+  }, { rootMargin: '25% 0px' }).observe(host);
+
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+}
+
+/* ─────────────────────────────────────────────
+   10b — CAPABILITIES: pinned index + MorphSVG
    ───────────────────────────────────────────── */
 function capabilities() {
   const SHAPES = {
@@ -792,6 +899,8 @@ function capabilities() {
   const fill = q('[data-morph-fill]');
   const bignum = q('[data-cap-num]');
   const caps = qa('[data-cap]');
+  const signal = q('.caps__signal');
+  const signalReadout = q('[data-dot-readout]');
 
   idleWhenOffscreen('.caps',
     gsap.to('.caps__shape', { rotation: 360, duration: 90, repeat: -1, ease: 'none', transformOrigin: '50% 50%' }));
@@ -804,6 +913,8 @@ function capabilities() {
       if (cap.classList.contains('is-active')) return;
       caps.forEach(c => c.classList.remove('is-active'));
       cap.classList.add('is-active');
+      if (signal) signal.dataset.dotMode = String(i);
+      if (signalReadout) signalReadout.textContent = `${String(i + 1).padStart(2, '0')} / ${String(caps.length).padStart(2, '0')}`;
 
       gsap.to(outline, { duration: 1, morphSVG: SHAPES[shape], ease: 'apogee' });
       gsap.to(fill, { duration: 1.1, morphSVG: FILLS[shape], ease: 'apogee' });
@@ -953,8 +1064,275 @@ function processStack() {
 }
 
 /* ─────────────────────────────────────────────
-   12 — COLLECTIVE: Flip view toggle, batch
-        reveal, Draggable recognition strip
+   12 — COLLECTIVE PORTRAITS
+   One WebGL program per portrait turns the source
+   photography into an unstable blue transmission:
+   scanlines, signal loss, ghost edges and line tears.
+   Rendering is capped at 30fps and parked offscreen.
+   ───────────────────────────────────────────── */
+function transmissionPortraits() {
+  const canvases = qa('[data-matrix-canvas]');
+  const section = q('.collective');
+  if (!canvases.length || !section || isOff('transmission')) return;
+
+  const VERTEX = [
+    'attribute vec2 a_position;',
+    'varying vec2 v_uv;',
+    'void main(){',
+    '  v_uv = a_position * 0.5 + 0.5;',
+    '  gl_Position = vec4(a_position, 0.0, 1.0);',
+    '}'
+  ].join('\n');
+
+  const FRAGMENT = [
+    'precision mediump float;',
+    'uniform sampler2D u_image;',
+    'uniform vec2 u_resolution;',
+    'uniform vec2 u_texture;',
+    'uniform float u_time;',
+    'uniform float u_hover;',
+    'uniform float u_seed;',
+    'varying vec2 v_uv;',
+    '',
+    'float hash21(vec2 p){',
+    '  p = fract(p * vec2(123.34, 345.45));',
+    '  p += dot(p, p + 34.345);',
+    '  return fract(p.x * p.y);',
+    '}',
+    '',
+    'vec2 coverUv(vec2 uv){',
+    '  float canvasAspect = u_resolution.x / max(1.0, u_resolution.y);',
+    '  float textureAspect = u_texture.x / max(1.0, u_texture.y);',
+    '  if(textureAspect > canvasAspect){',
+    '    uv.x = (uv.x - 0.5) * (canvasAspect / textureAspect) + 0.5;',
+    '  } else {',
+    '    uv.y = (uv.y - 0.5) * (textureAspect / canvasAspect) + 0.5;',
+    '  }',
+    '  return uv;',
+    '}',
+    '',
+    'void main(){',
+    '  vec2 uv = coverUv(v_uv);',
+    '  float fastFrame = floor(u_time * 18.0);',
+    '  float slowFrame = floor(u_time * 5.0);',
+    '  float line = floor(gl_FragCoord.y);',
+    '  float band = floor(gl_FragCoord.y / 17.0);',
+    '  float stability = smoothstep(0.15, 1.0, u_hover);',
+    '',
+    '  float tearNoise = hash21(vec2(band + u_seed, slowFrame));',
+    '  float tear = step(mix(0.87, 0.982, stability), tearNoise);',
+    '  float tearShift = (hash21(vec2(slowFrame + u_seed, band)) - 0.5);',
+    '  uv.x += tear * tearShift * mix(0.052, 0.014, stability);',
+    '  uv.y += (hash21(vec2(fastFrame, u_seed)) - 0.5) * mix(0.0045, 0.0012, stability);',
+    '  float lostHold = step(0.978, hash21(vec2(slowFrame, u_seed * 2.31)));',
+    '  uv.y += lostHold * (hash21(vec2(u_seed, slowFrame)) - 0.5) * 0.065;',
+    '  uv = clamp(uv, 0.001, 0.999);',
+    '',
+    '  vec3 source = texture2D(u_image, uv).rgb;',
+    '  float luma = dot(source, vec3(0.299, 0.587, 0.114));',
+    '  vec2 texel = 1.0 / max(u_texture, vec2(1.0));',
+    '  float lumaX = dot(texture2D(u_image, clamp(uv + vec2(texel.x * 2.0, 0.0), 0.001, 0.999)).rgb, vec3(0.299, 0.587, 0.114));',
+    '  float lumaY = dot(texture2D(u_image, clamp(uv + vec2(0.0, texel.y * 2.0), 0.001, 0.999)).rgb, vec3(0.299, 0.587, 0.114));',
+    '  float edge = min(1.0, (abs(luma - lumaX) + abs(luma - lumaY)) * 5.0);',
+    '  float tonal = floor(smoothstep(0.018, 0.95, luma) * 12.0) / 11.0;',
+    '  vec3 blue = vec3(0.25, 0.76, 1.0);',
+    '  vec3 colour = mix(vec3(0.003, 0.012, 0.021), blue * 0.69, tonal);',
+    '  colour += blue * edge * 0.58;',
+    '',
+    '  float scan = mix(0.68, 1.0, step(1.0, mod(line, 3.0)));',
+    '  float rollingLine = exp(-abs(fract(v_uv.y + u_time * 0.135) - 0.5) * 72.0);',
+    '  float dropout = step(mix(0.91, 0.987, stability), hash21(vec2(band, slowFrame + u_seed)));',
+    '  float streak = step(0.992, hash21(vec2(line + u_seed, slowFrame * 1.7)));',
+    '  float staticNoise = hash21(gl_FragCoord.xy + vec2(fastFrame * 7.13, u_seed * 19.7));',
+    '  float snow = step(mix(0.958, 0.994, stability), staticNoise);',
+    '  colour *= scan;',
+    '  colour *= 1.0 - dropout * mix(0.72, 0.38, stability);',
+    '  colour += blue * rollingLine * 0.22;',
+    '  colour += blue * streak * mix(0.7, 0.28, stability);',
+    '  colour += vec3(0.76, 0.92, 1.0) * snow * mix(0.68, 0.22, stability);',
+    '',
+    '  float flicker = mix(0.89, 1.0, hash21(vec2(fastFrame, u_seed + 4.0)));',
+    '  colour *= mix(flicker, 1.0, stability * 0.62);',
+    '  float vignette = 1.0 - smoothstep(0.30, 0.82, length(v_uv - 0.5) * 1.12);',
+    '  colour *= 0.72 + vignette * 0.28;',
+    '  gl_FragColor = vec4(colour, 1.0);',
+    '}'
+  ].join('\n');
+
+  const compile = (gl, type, source) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.warn('[apogee] portrait shader:', gl.getShaderInfoLog(shader));
+      gl.deleteShader(shader);
+      return null;
+    }
+    return shader;
+  };
+
+  const createState = (canvas, index) => {
+    const face = canvas.closest('.person__face');
+    const person = canvas.closest('[data-person]');
+    const image = q('[data-matrix-source]', face);
+    const portrait = canvas.closest('[data-person-flip]');
+    const gl = canvas.getContext('webgl', {
+      alpha: false, antialias: false, depth: false,
+      stencil: false, powerPreference: 'low-power'
+    });
+    if (!gl || !face || !person || !image || !portrait) return null;
+
+    const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
+    const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
+    if (!vertex || !fragment) return null;
+
+    const program = gl.createProgram();
+    gl.attachShader(program, vertex);
+    gl.attachShader(program, fragment);
+    gl.linkProgram(program);
+    gl.deleteShader(vertex);
+    gl.deleteShader(fragment);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.warn('[apogee] portrait program:', gl.getProgramInfoLog(program));
+      gl.deleteProgram(program);
+      return null;
+    }
+
+    gl.useProgram(program);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+      -1, -1, 1, -1, -1, 1,
+      -1, 1, 1, -1, 1, 1
+    ]), gl.STATIC_DRAW);
+    const position = gl.getAttribLocation(program, 'a_position');
+    gl.enableVertexAttribArray(position);
+    gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+    const texture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+      new Uint8Array([2, 7, 3, 255]));
+
+    const state = {
+      canvas, face, person, image, portrait, gl, program, texture,
+      seed: Number(person.dataset.matrixSeed) || index + 1,
+      ready: false, hover: 0.2, hoverTarget: 0.2,
+      uniforms: {
+        image: gl.getUniformLocation(program, 'u_image'),
+        resolution: gl.getUniformLocation(program, 'u_resolution'),
+        texture: gl.getUniformLocation(program, 'u_texture'),
+        time: gl.getUniformLocation(program, 'u_time'),
+        hover: gl.getUniformLocation(program, 'u_hover'),
+        seed: gl.getUniformLocation(program, 'u_seed')
+      }
+    };
+
+    const upload = () => {
+      if (!image.naturalWidth) return;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      state.ready = true;
+      renderState(state, reduced ? 2.2 : performance.now() * 0.001);
+    };
+
+    if (image.complete && image.naturalWidth) upload();
+    else image.addEventListener('load', upload, { once: true });
+
+    const engage = () => { state.hoverTarget = 1; };
+    const release = () => { state.hoverTarget = 0.2; };
+    portrait.addEventListener('pointerenter', engage);
+    portrait.addEventListener('pointerleave', release);
+    portrait.addEventListener('focus', engage);
+    portrait.addEventListener('blur', release);
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      state.ready = false;
+      face.classList.remove('is-webgl');
+    });
+
+    new ResizeObserver(() => {
+      if (state.ready && (reduced || !matrixActive)) {
+        renderState(state, reduced ? 2.2 : performance.now() * 0.001);
+      }
+    }).observe(face);
+
+    return state;
+  };
+
+  function sizeState(state) {
+    const rect = state.canvas.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
+    const width = Math.max(1, Math.round(rect.width * dpr));
+    const height = Math.max(1, Math.round(rect.height * dpr));
+    if (state.canvas.width !== width || state.canvas.height !== height) {
+      state.canvas.width = width;
+      state.canvas.height = height;
+    }
+    state.gl.viewport(0, 0, width, height);
+    return true;
+  }
+
+  function renderState(state, time) {
+    if (!state.ready || !sizeState(state)) return;
+    const { gl, uniforms, image } = state;
+    gl.useProgram(state.program);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, state.texture);
+    gl.uniform1i(uniforms.image, 0);
+    gl.uniform2f(uniforms.resolution, state.canvas.width, state.canvas.height);
+    gl.uniform2f(uniforms.texture, image.naturalWidth, image.naturalHeight);
+    gl.uniform1f(uniforms.time, time);
+    gl.uniform1f(uniforms.hover, state.hover);
+    gl.uniform1f(uniforms.seed, state.seed);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    state.face.classList.add('is-webgl');
+  }
+
+  let matrixActive = false, matrixRaf = 0, matrixLast = -Infinity;
+  const states = canvases.map(createState).filter(Boolean);
+  if (!states.length) return;
+
+  const frame = ms => {
+    if (!matrixActive || document.hidden) { matrixRaf = 0; return; }
+    if (ms - matrixLast >= 32) {
+      states.forEach(state => {
+        state.hover += (state.hoverTarget - state.hover) * 0.12;
+        renderState(state, ms * 0.001);
+      });
+      matrixLast = ms;
+    }
+    matrixRaf = requestAnimationFrame(frame);
+  };
+  const start = () => {
+    if (!matrixActive || matrixRaf || document.hidden || reduced) return;
+    matrixRaf = requestAnimationFrame(frame);
+  };
+  const stop = () => {
+    if (matrixRaf) cancelAnimationFrame(matrixRaf);
+    matrixRaf = 0;
+  };
+
+  new IntersectionObserver(([entry]) => {
+    matrixActive = entry.isIntersecting;
+    if (reduced) states.forEach(state => renderState(state, 2.2));
+    else matrixActive ? start() : stop();
+  }, { rootMargin: '30% 0px' }).observe(section);
+
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+}
+
+/* ─────────────────────────────────────────────
+   12b — COLLECTIVE: Flip view toggle, batch
+         reveal, Draggable recognition strip
    ───────────────────────────────────────────── */
 function collective() {
   const container = q('[data-people]');
@@ -1007,6 +1385,7 @@ function collective() {
   portraits.forEach(portrait => {
     gsap.set(portrait, { transformPerspective: 900 });
     portrait.addEventListener('click', () => {
+      if (container.classList.contains('is-index')) return;
       const flipped = !portrait.classList.contains('is-flipped');
       resetFlips(portrait);                        // only one open at a time
       setFlip(portrait, flipped);
@@ -1499,8 +1878,10 @@ document.fonts.ready.then(() => {
   ticker();
   manifesto();
   work();
+  capabilitySignal();
   capabilities();
   statsAndProcess();
+  transmissionPortraits();
   collective();
   contact();
   caseStudies();

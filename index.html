@@ -135,8 +135,8 @@
     <a href="#work"><em class="mono">01</em>Work</a>
     <a href="#manifesto"><em class="mono">02</em>Manifesto</a>
     <a href="#capabilities"><em class="mono">03</em>Capabilities</a>
-    <a href="#collective"><em class="mono">04</em>Collective</a>
-    <a href="#contact"><em class="mono">05</em>Contact</a>
+    <a href="#collective"><em class="mono">05</em>Collective</a>
+    <a href="#contact"><em class="mono">06</em>Contact</a>
   </div>
   <div class="menu__foot mono">TOKYO — BERLIN — REMOTE</div>
 </div>
@@ -425,6 +425,13 @@
           <span class="sec-head__label mono">Capabilities</span>
         </div>
         <div class="caps__stage">
+          <div class="caps__signal" data-dot-mode="0" aria-hidden="true">
+            <canvas class="caps__dots" data-dot-field></canvas>
+            <div class="caps__signal-meta mono">
+              <span><i></i> Live capability signal</span>
+              <span data-dot-readout>01 / 05</span>
+            </div>
+          </div>
           <svg class="caps__shape" viewBox="0 0 300 300" aria-hidden="true">
             <path data-morph-target d="M150,20 A130,130 0 1,1 149,20 Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
             <path class="caps__shape-fill" data-morph-fill d="M150,60 A90,90 0 1,1 149,60 Z"/>
@@ -454,7 +461,7 @@
             <div><dt>Typical duration</dt><dd>8–12 weeks</dd></div>
             <div><dt>Starts with</dt><dd>Stakeholder interviews</dd></div>
             <div><dt>You get</dt><dd>Positioning, naming, narrative</dd></div>
-            <div><dt>Led by</dt><dd>Mira Solberg</dd></div>
+            <div><dt>Led by</dt><dd>Aya Nakamori</dd></div>
             </dl>
           </div>
         </div>
@@ -478,7 +485,7 @@
             <div><dt>Typical duration</dt><dd>10–16 weeks</dd></div>
             <div><dt>Starts with</dt><dd>Territory sketches</dd></div>
             <div><dt>You get</dt><dd>Marks, type, colour, guidelines</dd></div>
-            <div><dt>Led by</dt><dd>Yusuke Arai</dd></div>
+            <div><dt>Led by</dt><dd>Samir Khanna</dd></div>
             </dl>
           </div>
         </div>
@@ -502,7 +509,7 @@
             <div><dt>Typical duration</dt><dd>12–20 weeks</dd></div>
             <div><dt>Starts with</dt><dd>Token architecture</dd></div>
             <div><dt>You get</dt><dd>Design system, platform, docs</dd></div>
-            <div><dt>Led by</dt><dd>Rafael Cruz</dd></div>
+            <div><dt>Led by</dt><dd>Kenji Mori</dd></div>
             </dl>
           </div>
         </div>
@@ -526,7 +533,7 @@
             <div><dt>Typical duration</dt><dd>6–14 weeks</dd></div>
             <div><dt>Starts with</dt><dd>Motion principles</dd></div>
             <div><dt>You get</dt><dd>Films, motion kit, sound</dd></div>
-            <div><dt>Led by</dt><dd>Tomás Ferreira</dd></div>
+            <div><dt>Led by</dt><dd>Elias Voss</dd></div>
             </dl>
           </div>
         </div>
@@ -550,7 +557,7 @@
             <div><dt>Typical duration</dt><dd>16–28 weeks</dd></div>
             <div><dt>Starts with</dt><dd>Drawing the lowercase a</dd></div>
             <div><dt>You get</dt><dd>Variable family, sources, licence</dd></div>
-            <div><dt>Led by</dt><dd>Lena Vogt</dd></div>
+            <div><dt>Led by</dt><dd>Lucía Herrera</dd></div>
             </dl>
           </div>
         </div>
@@ -651,131 +658,165 @@
   </section>
 
   <!-- ══════════ COLLECTIVE ══════════ -->
-  <section class="collective" id="collective" data-theme="paper">
+  <section class="collective" id="collective" data-theme="dark">
     <div class="collective__head">
       <div class="sec-head">
         <span class="sec-head__idx mono">05</span>
         <span class="sec-head__label mono">The Collective</span>
       </div>
-      <p class="collective__intro" data-split="lines">Twenty-four independent practitioners on one shared operating system. We assemble the team around the problem — never the other way round.</p>
-      <div class="collective__toggle" role="tablist" aria-label="Collective view">
-        <button data-view="grid" class="is-active" role="tab" aria-selected="true">Grid</button>
-        <button data-view="index" role="tab" aria-selected="false">Index</button>
+      <div class="collective__lead">
+        <p class="collective__intro" data-split="lines">Twenty-four independent minds across eight time zones, connected by one shared operating system. We assemble the expertise around the problem — never the other way round.</p>
+        <div class="collective__network mono" aria-label="Collective network status">
+          <span><i></i>08 channels online</span>
+          <span>24 practitioners</span>
+          <span>08 time zones</span>
+        </div>
+      </div>
+      <div class="collective__controls">
+        <span class="mono dim">Portrait feed / select a channel</span>
+        <div class="collective__toggle" role="tablist" aria-label="Collective view">
+          <button data-view="grid" class="is-active" role="tab" aria-selected="true">Grid</button>
+          <button data-view="index" role="tab" aria-selected="false">Index</button>
+        </div>
       </div>
     </div>
 
     <div class="people is-grid" data-people>
-      <article class="person" data-person>
-        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Mira Solberg">
+      <article class="person" data-person data-matrix-seed="1.13">
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Aya Nakamori">
           <span class="person__face">
-            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#DDD5C6"/><circle cx="150" cy="150" r="78" fill="#0E0E10"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#0E0E10"/></svg>
-            <span class="person__initials">MS</span>
+            <img class="person__source" data-matrix-source src="assets/images/collective/portrait-global-01.jpg" width="384" height="512" loading="lazy" decoding="async" alt="Portrait of Aya Nakamori">
+            <canvas class="person__matrix" data-matrix-canvas aria-hidden="true"></canvas>
+            <span class="person__node mono"><i></i>TX 01</span>
+            <span class="person__initials">AN</span>
           </span>
           <span class="person__back">
-            <span class="person__bio">Founded APOGEE in 2016 after a decade running strategy for two holding-company agencies. Writes the argument before anyone opens a drawing tool.</span>
-            <span class="person__more mono">MS — read more ↗</span>
+            <span class="person__back-top mono">Transmission / 01</span>
+            <span class="person__bio">Founded APOGEE after two decades shaping global brand strategy between Tokyo, Singapore and New York. Writes the argument before anyone opens a drawing tool.</span>
+            <span class="person__more mono">AN — return to feed ↙</span>
           </span>
         </button>
-        <h3>Mira Solberg</h3>
+        <h3>Aya Nakamori</h3>
         <span class="person__role mono">Founder / Strategy</span>
       </article>
-      <article class="person" data-person>
-        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Yusuke Arai">
+      <article class="person" data-person data-matrix-seed="2.47">
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Samir Khanna">
           <span class="person__face">
-            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#FF3B0F"/><circle cx="150" cy="150" r="78" fill="#0E0E10"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#0E0E10"/></svg>
-            <span class="person__initials">YA</span>
+            <img class="person__source" data-matrix-source src="assets/images/collective/portrait-global-02.jpg" width="384" height="512" loading="lazy" decoding="async" alt="Portrait of Samir Khanna">
+            <canvas class="person__matrix" data-matrix-canvas aria-hidden="true"></canvas>
+            <span class="person__node mono"><i></i>TX 02</span>
+            <span class="person__initials">SK</span>
           </span>
           <span class="person__back">
-            <span class="person__bio">Twelve years between Tokyo and Basel. Believes a logo is finished when you can no longer remove anything from it.</span>
-            <span class="person__more mono">YA — read more ↗</span>
+            <span class="person__back-top mono">Transmission / 02</span>
+            <span class="person__bio">Built identity systems across Mumbai, London and Toronto. Believes a mark is finished when it can cross a language without losing its point of view.</span>
+            <span class="person__more mono">SK — return to feed ↙</span>
           </span>
         </button>
-        <h3>Yusuke Arai</h3>
+        <h3>Samir Khanna</h3>
         <span class="person__role mono">Creative Director</span>
       </article>
-      <article class="person" data-person>
+      <article class="person" data-person data-matrix-seed="3.89">
         <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Nia Okonkwo">
           <span class="person__face">
-            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#0E0E10"/><circle cx="150" cy="150" r="78" fill="#EDE7DB"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#EDE7DB"/></svg>
+            <img class="person__source" data-matrix-source src="assets/images/collective/portrait-global-03.jpg" width="384" height="512" loading="lazy" decoding="async" alt="Portrait of Nia Okonkwo">
+            <canvas class="person__matrix" data-matrix-canvas aria-hidden="true"></canvas>
+            <span class="person__node mono"><i></i>TX 03</span>
             <span class="person__initials">NO</span>
           </span>
           <span class="person__back">
-            <span class="person__bio">Leads design across the collective. Obsessive about the 16px case — if it survives there, it survives anywhere.</span>
-            <span class="person__more mono">NO — read more ↗</span>
+            <span class="person__back-top mono">Transmission / 03</span>
+            <span class="person__bio">Leads design across the collective from Lagos and Amsterdam. Obsessive about the 16px case — if a system survives there, it survives anywhere.</span>
+            <span class="person__more mono">NO — return to feed ↙</span>
           </span>
         </button>
         <h3>Nia Okonkwo</h3>
         <span class="person__role mono">Design Lead</span>
       </article>
-      <article class="person" data-person>
-        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Tomás Ferreira">
+      <article class="person" data-person data-matrix-seed="5.31">
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Elias Voss">
           <span class="person__face">
-            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#1F3BFF"/><circle cx="150" cy="150" r="78" fill="#EDE7DB"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#EDE7DB"/></svg>
-            <span class="person__initials">TF</span>
+            <img class="person__source" data-matrix-source src="assets/images/collective/portrait-global-04.jpg" width="384" height="512" loading="lazy" decoding="async" alt="Portrait of Elias Voss">
+            <canvas class="person__matrix" data-matrix-canvas aria-hidden="true"></canvas>
+            <span class="person__node mono"><i></i>TX 04</span>
+            <span class="person__initials">EV</span>
           </span>
           <span class="person__back">
-            <span class="person__bio">Directs film and motion. Keeps a written library of easing curves and will argue about 80 milliseconds.</span>
-            <span class="person__more mono">TF — read more ↗</span>
+            <span class="person__back-top mono">Transmission / 04</span>
+            <span class="person__bio">Directs film and motion across Berlin and Copenhagen. Keeps a written library of easing curves and will argue, correctly, about 80 milliseconds.</span>
+            <span class="person__more mono">EV — return to feed ↙</span>
           </span>
         </button>
-        <h3>Tomás Ferreira</h3>
+        <h3>Elias Voss</h3>
         <span class="person__role mono">Motion Director</span>
       </article>
-      <article class="person" data-person>
-        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Lena Vogt">
+      <article class="person" data-person data-matrix-seed="6.73">
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Lucía Herrera">
           <span class="person__face">
-            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#DDD5C6"/><rect x="72" y="72" width="156" height="156" fill="#0E0E10"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#0E0E10"/></svg>
-            <span class="person__initials">LV</span>
+            <img class="person__source" data-matrix-source src="assets/images/collective/portrait-global-05.jpg" width="384" height="512" loading="lazy" decoding="async" alt="Portrait of Lucía Herrera">
+            <canvas class="person__matrix" data-matrix-canvas aria-hidden="true"></canvas>
+            <span class="person__node mono"><i></i>TX 05</span>
+            <span class="person__initials">LH</span>
           </span>
           <span class="person__back">
-            <span class="person__bio">Draws typefaces. Started at a foundry in Leipzig, now builds variable families that outlive the campaigns.</span>
-            <span class="person__more mono">LV — read more ↗</span>
+            <span class="person__back-top mono">Transmission / 05</span>
+            <span class="person__bio">Draws typefaces between Mexico City and Barcelona. Builds multilingual variable families designed to outlive the campaigns that commission them.</span>
+            <span class="person__more mono">LH — return to feed ↙</span>
           </span>
         </button>
-        <h3>Lena Vogt</h3>
+        <h3>Lucía Herrera</h3>
         <span class="person__role mono">Type Design</span>
       </article>
-      <article class="person" data-person>
-        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Rafael Cruz">
+      <article class="person" data-person data-matrix-seed="8.17">
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Kenji Mori">
           <span class="person__face">
-            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#141416"/><circle cx="150" cy="150" r="78" fill="#FF3B0F"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#EDE7DB"/></svg>
-            <span class="person__initials">RC</span>
+            <img class="person__source" data-matrix-source src="assets/images/collective/portrait-global-06.jpg" width="384" height="512" loading="lazy" decoding="async" alt="Portrait of Kenji Mori">
+            <canvas class="person__matrix" data-matrix-canvas aria-hidden="true"></canvas>
+            <span class="person__node mono"><i></i>TX 06</span>
+            <span class="person__initials">KM</span>
           </span>
           <span class="person__back">
-            <span class="person__bio">Builds the things we design. Design tokens first, components second, pages last — never the other way round.</span>
-            <span class="person__more mono">RC — read more ↗</span>
+            <span class="person__back-top mono">Transmission / 06</span>
+            <span class="person__bio">Builds the things we design from Seoul to San Francisco. Design tokens first, components second, pages last — never the other way round.</span>
+            <span class="person__more mono">KM — return to feed ↙</span>
           </span>
         </button>
-        <h3>Rafael Cruz</h3>
+        <h3>Kenji Mori</h3>
         <span class="person__role mono">Technology</span>
       </article>
-      <article class="person" data-person>
-        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Inês Duarte">
+      <article class="person" data-person data-matrix-seed="9.61">
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Leila Haddad">
           <span class="person__face">
-            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#DDD5C6"/><path d="M150 60 L228 228 H72 Z" fill="#0E0E10"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#0E0E10"/></svg>
-            <span class="person__initials">ID</span>
+            <img class="person__source" data-matrix-source src="assets/images/collective/portrait-global-07.jpg" width="384" height="512" loading="lazy" decoding="async" alt="Portrait of Leila Haddad">
+            <canvas class="person__matrix" data-matrix-canvas aria-hidden="true"></canvas>
+            <span class="person__node mono"><i></i>TX 07</span>
+            <span class="person__initials">LH</span>
           </span>
           <span class="person__back">
-            <span class="person__bio">Runs production across nine time zones. The reason weekly builds actually ship on Wednesdays.</span>
-            <span class="person__more mono">ID — read more ↗</span>
+            <span class="person__back-top mono">Transmission / 07</span>
+            <span class="person__bio">Runs production across eight time zones from Beirut and Paris. The reason every weekly build actually lands when the calendar says it will.</span>
+            <span class="person__more mono">LH — return to feed ↙</span>
           </span>
         </button>
-        <h3>Inês Duarte</h3>
+        <h3>Leila Haddad</h3>
         <span class="person__role mono">Executive Producer</span>
       </article>
-      <article class="person" data-person>
-        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Kai Lindqvist">
+      <article class="person" data-person data-matrix-seed="11.03">
+        <button class="person__portrait" data-person-flip data-cursor="flip" aria-label="Reveal notes on Malcolm Reed">
           <span class="person__face">
-            <svg viewBox="0 0 300 380" aria-hidden="true"><rect width="300" height="380" fill="#0E0E10"/><circle cx="150" cy="150" r="78" fill="none" stroke="#EDE7DB" stroke-width="6"/><path d="M40 380 C40 270 90 240 150 240 C210 240 260 270 260 380 Z" fill="#EDE7DB"/></svg>
-            <span class="person__initials">KL</span>
+            <img class="person__source" data-matrix-source src="assets/images/collective/portrait-global-08.jpg" width="384" height="512" loading="lazy" decoding="async" alt="Portrait of Malcolm Reed">
+            <canvas class="person__matrix" data-matrix-canvas aria-hidden="true"></canvas>
+            <span class="person__node mono"><i></i>TX 08</span>
+            <span class="person__initials">MR</span>
           </span>
           <span class="person__back">
-            <span class="person__bio">Sound design and sonic identity. Argues, correctly, that most brands forget they can be heard.</span>
-            <span class="person__more mono">KL — read more ↗</span>
+            <span class="person__back-top mono">Transmission / 08</span>
+            <span class="person__bio">Makes sonic identities between Johannesburg and London. Argues, correctly, that most visual systems forget they can also be heard.</span>
+            <span class="person__more mono">MR — return to feed ↙</span>
           </span>
         </button>
-        <h3>Kai Lindqvist</h3>
-        <span class="person__role mono">Sound</span>
+        <h3>Malcolm Reed</h3>
+        <span class="person__role mono">Sound / Spatial</span>
       </article>
     </div>
 
